@@ -567,7 +567,11 @@
           </button>
           <button id="btn-export-sales-csv" type="button" class="btn-emerald font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Export Shift Sales CSV
+            Export Detailed Sales CSV
+          </button>
+          <button id="btn-export-sales-html" type="button" class="bg-[#131926] hover:bg-slate-800 text-[#34D399] border border-[#10B981]/50 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Receipt-Style Report
           </button>
           <button id="btn-close-report-done" type="button" class="bg-[#131926] hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
             Close
@@ -1632,22 +1636,119 @@
             showToast('No sales transactions to export yet.', 'error');
             return;
           }
-          const headers = ['Transaction ID', 'Date & Time (PST)', 'Shift', 'Payment Method', 'Items Sold', 'Subtotal (PHP)', 'Discount (PHP)', 'Total Amount (PHP)', 'Paid (PHP)', 'Change (PHP)'];
-          const rows = salesLog.map(tx => [
-            tx.id,
-            `"${tx.timestamp}"`,
-            `"${tx.shift}"`,
-            tx.paymentMethod,
-            `"${tx.itemsSummary.replace(/"/g, '""')}"`,
-            tx.subtotal.toFixed(2),
-            tx.discount.toFixed(2),
-            tx.total.toFixed(2),
-            tx.tendered.toFixed(2),
-            tx.change.toFixed(2)
-          ]);
+          const headers = [
+            'Transaction ID',
+            'Date & Time (PST)',
+            'Shift',
+            'Payment Method',
+            'Line #',
+            'Item Description',
+            'Qty',
+            'Unit Price (PHP)',
+            'Line Subtotal (PHP)',
+            'Receipt Subtotal (PHP)',
+            'Discount (PHP)',
+            'Total Amount (PHP)',
+            'Paid (PHP)',
+            'Change (PHP)',
+            'Items Summary'
+          ];
+          const rows = [];
+          salesLog.forEach(tx => {
+            const itemsList = Array.isArray(tx.items) && tx.items.length > 0
+              ? tx.items
+              : [{ name: tx.itemsSummary || 'Item', qty: 1, price: Number(tx.total || 0) }];
+
+            itemsList.forEach((it, itemIdx) => {
+              const qty = Number(it.qty || 1);
+              const unitPrice = Number(it.price || 0);
+              const lineTotal = qty * unitPrice;
+              rows.push([
+                tx.id,
+                `"${String(tx.timestamp || '').replace(/"/g, '""')}"`,
+                `"${String(tx.shift || '').replace(/"/g, '""')}"`,
+                `"${String(tx.paymentMethod || '').replace(/"/g, '""')}"`,
+                itemIdx + 1,
+                `"${String(it.name || '').replace(/"/g, '""')}"`,
+                qty,
+                unitPrice.toFixed(2),
+                lineTotal.toFixed(2),
+                Number(tx.subtotal ?? tx.total ?? 0).toFixed(2),
+                Number(tx.discount ?? 0).toFixed(2),
+                Number(tx.total ?? 0).toFixed(2),
+                Number(tx.tendered ?? tx.total ?? 0).toFixed(2),
+                Number(tx.change ?? 0).toFixed(2),
+                `"${String(tx.itemsSummary || '').replace(/"/g, '""')}"`
+              ]);
+            });
+          });
           const dateStr = new Date().toISOString().slice(0, 10);
           downloadCSV(`Banguis_Diez_Selda_Minimart_Sales_${dateStr}.csv`, headers, rows);
-          showToast('Shift Sales CSV downloaded!', 'success');
+          showToast('Detailed Shift Sales CSV downloaded!', 'success');
+        });
+
+        document.getElementById('btn-export-sales-html').addEventListener('click', () => {
+          if (salesLog.length === 0) {
+            showToast('No sales transactions to generate report.', 'error');
+            return;
+          }
+          const dateStr = new Date().toISOString().slice(0, 10);
+          const cardsHtml = salesLog.map(tx => {
+            const itemsList = Array.isArray(tx.items) && tx.items.length > 0
+              ? tx.items
+              : [{ name: tx.itemsSummary || 'Item', qty: 1, price: Number(tx.total || 0) }];
+            const rowsHtml = itemsList.map(it => {
+              const qty = Number(it.qty || 1);
+              const price = Number(it.price || 0);
+              const lineTot = qty * price;
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #1E293B;">
+                  <div>
+                    <div style="font-weight:700;color:#F8FAFC;font-size:13px;">${escapeHTML(it.name)}</div>
+                    <div style="color:#94A3B8;font-size:12px;">${qty} &times; &#8369;${price.toFixed(2)}</div>
+                  </div>
+                  <div style="font-weight:700;color:#34D399;font-size:13px;">&#8369;${lineTot.toFixed(2)}</div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div style="background:#0B111E;border:1px solid #1E293B;border-radius:14px;padding:16px;margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+                  <div>
+                    <div style="font-size:10px;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase;">Selected Receipt</div>
+                    <div style="font-family:monospace;font-size:16px;font-weight:800;color:#38BDF8;">${escapeHTML(tx.id)}</div>
+                  </div>
+                  <span style="background:rgba(16,185,129,0.16);color:#34D399;border:1px solid rgba(16,185,129,0.4);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">${escapeHTML(tx.paymentMethod)}</span>
+                </div>
+                <div style="font-size:12px;color:#CBD5E1;margin-bottom:10px;line-height:1.5;">
+                  <div><strong>Date/Time:</strong> ${escapeHTML(tx.timestamp)}</div>
+                  <div><strong>Shift:</strong> ${escapeHTML(tx.shift)}</div>
+                </div>
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#38BDF8;text-transform:uppercase;margin-bottom:4px;">Line Items (${itemsList.length})</div>
+                <div>${rowsHtml}</div>
+                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #334155;font-size:12px;line-height:1.7;">
+                  <div style="display:flex;justify-content:space-between;color:#94A3B8;"><span>Subtotal:</span><span>&#8369;${Number(tx.subtotal ?? tx.total ?? 0).toFixed(2)}</span></div>
+                  <div style="display:flex;justify-content:space-between;color:#F87171;"><span>Discount:</span><span>-&#8369;${Number(tx.discount ?? 0).toFixed(2)}</span></div>
+                  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;color:#38BDF8;padding:4px 0;border-top:1px solid #1E293B;"><span>Total:</span><span>&#8369;${Number(tx.total ?? 0).toFixed(2)}</span></div>
+                  <div style="display:flex;justify-content:space-between;color:#94A3B8;"><span>Paid (${escapeHTML(tx.paymentMethod)}):</span><span>&#8369;${Number(tx.tendered ?? tx.total ?? 0).toFixed(2)}</span></div>
+                  <div style="display:flex;justify-content:space-between;font-weight:800;color:#34D399;"><span>Change:</span><span>&#8369;${Number(tx.change ?? 0).toFixed(2)}</span></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const fullDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Detailed Sales Report - ${dateStr}</title></head><body style="background:#07090E;color:#F8FAFC;font-family:Inter,Arial,sans-serif;padding:24px;max-width:640px;margin:0 auto;"><h1 style="font-size:20px;margin-bottom:4px;color:#38BDF8;">Banguis-Diez Farm and Garden &bull; Selda Diez 24 Hours Minimart</h1><p style="font-size:12px;color:#94A3B8;margin-top:0;margin-bottom:20px;">Detailed Per-Transaction Sales Report (${dateStr}) &bull; Total Transactions: ${salesLog.length}</p>${cardsHtml}</body></html>`;
+          const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `Banguis_Diez_Selda_Minimart_Detailed_Sales_${dateStr}.html`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Detailed Receipt-Style Sales Report downloaded!', 'success');
         });
 
         document.getElementById('btn-export-stock-csv').addEventListener('click', () => {
