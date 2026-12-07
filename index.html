@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Banguis-Diez Farm and Garden | Selda Diez 24 Hours Minimart POS</title>
+  <meta name="theme-color" content="#07090E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Selda POS" />
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Selda%20Diez%2024%20Hours%20Minimart%20POS%22%2C%22short_name%22%3A%22Selda%20POS%22%2C%22start_url%22%3A%22./%22%2C%22scope%22%3A%22./%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22any%22%2C%22theme_color%22%3A%22%2307090E%22%2C%22background_color%22%3A%22%2307090E%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%253E%253Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2736%27%20fill%3D%27%252307090E%27/%253E%253Crect%20x%3D%2712%27%20y%3D%2712%27%20width%3D%27168%27%20height%3D%27168%27%20rx%3D%2728%27%20fill%3D%27none%27%20stroke%3D%27%252338BDF8%27%20stroke-width%3D%276%27/%253E%253Ctext%20x%3D%2796%27%20y%3D%2788%27%20text-anchor%3D%27middle%27%20fill%3D%27%252338BDF8%27%20font-family%3D%27Arial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2744%27%253E24H%253C/text%253E%253Ctext%20x%3D%2796%27%20y%3D%27136%27%20text-anchor%3D%27middle%27%20fill%3D%27%252334D399%27%20font-family%3D%27Arial%2Csans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2728%27%253ESELDA%20POS%253C/text%253E%253C/svg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,6 +220,12 @@
         <button id="btn-open-inventory" type="button" class="flex items-center gap-1.5 bg-[#0D111A] hover:bg-[#151C2B] text-slate-100 border border-slate-700/80 hover:border-[#10B981]/60 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition">
           <svg class="w-4 h-4 text-[#10B981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
           <span>Products &amp; Stock</span>
+        </button>
+
+        <!-- Install PWA App Button (shown when install prompt available or standalone hint) -->
+        <button id="btn-install-pwa" type="button" class="hidden items-center gap-1.5 bg-[#10B981]/15 hover:bg-[#10B981]/25 text-[#34D399] border border-[#10B981]/45 font-bold text-xs sm:text-sm px-3 py-2.5 rounded-xl transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>
+          <span>Install POS</span>
         </button>
 
         <!-- Sales & CSV Export Modal Trigger -->
@@ -497,10 +509,70 @@
     <div class="bg-[#0D111A] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-700/80 shadow-2xl">
       <div class="bg-[#090C13] text-slate-100 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
         <div>
-          <h2 class="font-extrabold text-base sm:text-lg text-[#38BDF8] uppercase tracking-wide">Shift Z-Reading &amp; CSV Exports</h2>
-          <p class="text-xs text-slate-400">Download shift sales or current inventory stock reports for Excel.</p>
+          <h2 class="font-extrabold text-base sm:text-lg text-[#38BDF8] uppercase tracking-wide">Shift Z-Reading, Google Form Auto-Divert &amp; Exports</h2>
+          <p class="text-xs text-slate-400">Auto-divert sales &amp; inventory reports to Google Form or download CSV / receipt reports.</p>
         </div>
-        <button id="btn-close-report-x" type="button" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-gform-panel" type="button" class="bg-[#131926] hover:bg-slate-800 text-[#7DD3FC] border border-[#38BDF8]/40 font-bold text-xs px-3 py-1.5 rounded-xl transition">
+            Google Form Setup
+          </button>
+          <button id="btn-close-report-x" type="button" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+        </div>
+      </div>
+
+      <!-- Google Form Auto-Divert Setup Drawer -->
+      <div id="gform-config-drawer" class="hidden p-4 bg-[#0B0F17] border-b border-slate-800 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-100 cursor-pointer">
+              <input id="gform-enabled-cb" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-[#10B981] focus:ring-[#10B981]" />
+              <span>Enable Auto-Divert to Google Form</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+              <input id="gform-sync-sales-cb" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-[#10B981]" />
+              <span>Auto-Divert Sales</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+              <input id="gform-sync-inv-cb" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-[#38BDF8]" />
+              <span>Auto-Divert Inventory</span>
+            </label>
+          </div>
+          <div id="gform-queue-status" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-[#131926] border border-slate-700 text-[#7DD3FC]">
+            Status: Not Configured &bull; Queue: 0
+          </div>
+        </div>
+
+        <div>
+          <label for="gform-action-url" class="block font-bold text-slate-300 mb-1">Google Form Response URL (<span class="font-mono text-[#34D399]">.../formResponse</span>)</label>
+          <input id="gform-action-url" type="url" placeholder="https://docs.google.com/forms/d/e/1FAIpQLSc.../formResponse" class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-[#07090E] text-slate-100 font-mono text-xs focus:outline-none focus:border-[#38BDF8]" />
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Report Type</label><input id="gentry-reportType" type="text" placeholder="entry.111" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">TX / Report ID</label><input id="gentry-txId" type="text" placeholder="entry.222" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Date/Time</label><input id="gentry-timestamp" type="text" placeholder="entry.333" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Shift</label><input id="gentry-shift" type="text" placeholder="entry.444" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Payment Method</label><input id="gentry-paymentMethod" type="text" placeholder="entry.555" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Items Summary</label><input id="gentry-itemsSummary" type="text" placeholder="entry.666" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Line Item Details</label><input id="gentry-lineDetails" type="text" placeholder="entry.777" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Subtotal</label><input id="gentry-subtotal" type="text" placeholder="entry.888" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Discount</label><input id="gentry-discount" type="text" placeholder="entry.999" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Total Amount</label><input id="gentry-total" type="text" placeholder="entry.101" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Cash Paid</label><input id="gentry-tendered" type="text" placeholder="entry.102" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Change</label><input id="gentry-change" type="text" placeholder="entry.103" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Inventory Snapshot</label><input id="gentry-inventorySummary" type="text" placeholder="entry.104" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Total SKUs</label><input id="gentry-totalSkuCount" type="text" placeholder="entry.105" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400 mb-0.5">Total Stock Units</label><input id="gentry-totalStockUnits" type="text" placeholder="entry.106" class="w-full px-2 py-1.5 rounded-lg border border-slate-800 bg-[#07090E] text-slate-200 font-mono text-xs" /></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-[11px] text-slate-400">Tip: Leave any unused <span class="font-mono">entry.</span> field blank; only mapped fields are sent.</span>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-save-gform-cfg" type="button" class="btn-emerald font-extrabold text-xs px-3.5 py-1.5 rounded-xl">Save Form Mapping</button>
+            <button id="btn-divert-inventory-now" type="button" class="btn-cyan font-extrabold text-xs px-3.5 py-1.5 rounded-xl">Divert Inventory Now</button>
+            <button id="btn-flush-gform-queue" type="button" class="bg-[#131926] hover:bg-slate-800 text-[#34D399] border border-[#10B981]/40 font-bold text-xs px-3.5 py-1.5 rounded-xl">Sync Queue Now</button>
+          </div>
+        </div>
       </div>
 
       <!-- KPI Summary Cards -->
@@ -607,22 +679,56 @@
       // =======================================================================
       // Replace FORM_ACTION_URL with your Google Form /formResponse URL and
       // map each field to its exact entry.XXXXXXXXX ID from your Google Form.
-      const GOOGLE_FORM_CONFIG = {
-        enabled: false, // Set to true once you paste your Google Form URL & entry IDs
+      const GFORM_SETTINGS_KEY = 'selda_diez_gform_config_v1';
+      const DEFAULT_GFORM_CONFIG = {
+        enabled: false,
+        autoSyncSales: true,
+        autoSyncInventory: true,
         formActionUrl: 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse',
         entries: {
-          txId: 'entry.000000001',
-          timestamp: 'entry.000000002',
-          shift: 'entry.000000003',
-          paymentMethod: 'entry.000000004',
-          itemsSummary: 'entry.000000005',
-          subtotal: 'entry.000000006',
-          discount: 'entry.000000007',
-          total: 'entry.000000008',
-          tendered: 'entry.000000009',
-          change: 'entry.000000010'
+          reportType: 'entry.000000001',
+          txId: 'entry.000000002',
+          timestamp: 'entry.000000003',
+          shift: 'entry.000000004',
+          paymentMethod: 'entry.000000005',
+          itemsSummary: 'entry.000000006',
+          lineDetails: 'entry.000000007',
+          subtotal: 'entry.000000008',
+          discount: 'entry.000000009',
+          total: 'entry.000000010',
+          tendered: 'entry.000000011',
+          change: 'entry.000000012',
+          inventorySummary: 'entry.000000013',
+          totalSkuCount: 'entry.000000014',
+          totalStockUnits: 'entry.000000015'
         }
       };
+
+      function loadGoogleFormConfig() {
+        try {
+          const raw = localStorage.getItem(GFORM_SETTINGS_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_GFORM_CONFIG));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DEFAULT_GFORM_CONFIG)),
+            ...(parsed || {}),
+            entries: {
+              ...DEFAULT_GFORM_CONFIG.entries,
+              ...((parsed && parsed.entries) || {})
+            }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_GFORM_CONFIG));
+        }
+      }
+
+      function saveGoogleFormConfig(cfg) {
+        try {
+          localStorage.setItem(GFORM_SETTINGS_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      let GOOGLE_FORM_CONFIG = loadGoogleFormConfig();
 
       const PENDING_FORM_QUEUE_KEY = 'selda_diez_gform_queue_v1';
       let selectedTxRecord = null;
@@ -644,40 +750,96 @@
       }
 
       function isGoogleFormConfigured() {
+        const url = String(GOOGLE_FORM_CONFIG.formActionUrl || '').trim();
         return Boolean(
           GOOGLE_FORM_CONFIG.enabled &&
-          GOOGLE_FORM_CONFIG.formActionUrl &&
-          !GOOGLE_FORM_CONFIG.formActionUrl.includes('YOUR_FORM_ID')
+          url &&
+          !url.includes('YOUR_FORM_ID') &&
+          url.startsWith('https://')
         );
       }
 
-      async function postTxToGoogleForm(tx) {
-        if (!isGoogleFormConfigured()) return false;
-        if (!navigator.onLine) return false;
+      function formatSaleLineDetails(tx) {
+        const itemsList = Array.isArray(tx.items) && tx.items.length > 0
+          ? tx.items
+          : [{ name: tx.itemsSummary || 'Item', qty: 1, price: Number(tx.total || 0) }];
+        return itemsList.map((it, idx) => {
+          const qty = Number(it.qty || 1);
+          const price = Number(it.price || 0);
+          return `${idx + 1}. ${it.name} | ${qty} x ₱${price.toFixed(2)} = ₱${(qty * price).toFixed(2)}`;
+        }).join(' || ');
+      }
 
+      function buildInventorySnapshotPayload(reason = 'Stock Update') {
+        const now = new Date();
+        const manilaDate = now.toLocaleString('en-US', { timeZone: 'Asia/Manila' });
+        const shiftEl = document.getElementById('shift-selector');
+        const shift = shiftEl ? shiftEl.value : 'Day Shift (9AM–9PM)';
+        const totalSkuCount = products.length;
+        const totalStockUnits = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
+        const inventorySummary = products.map(p => `${p.name} [Stock: ${p.stock} @ ₱${Number(p.price).toFixed(2)}]`).join(' || ');
+
+        return {
+          queueType: 'INVENTORY',
+          reportType: `Inventory Report (${reason})`,
+          id: 'INV-' + now.getFullYear().toString().slice(-2) +
+            String(now.getMonth() + 1).padStart(2, '0') +
+            String(now.getDate()).padStart(2, '0') + '-' +
+            String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0'),
+          timestamp: manilaDate,
+          shift,
+          paymentMethod: 'N/A',
+          itemsSummary: `${totalSkuCount} SKUs / ${totalStockUnits} Total Units`,
+          lineDetails: inventorySummary,
+          subtotal: 0,
+          discount: 0,
+          total: 0,
+          tendered: 0,
+          change: 0,
+          inventorySummary,
+          totalSkuCount,
+          totalStockUnits
+        };
+      }
+
+      function buildPayloadParams(payload) {
         const formData = new URLSearchParams();
         const mapVal = (key, val) => {
-          const entryId = GOOGLE_FORM_CONFIG.entries[key];
-          if (entryId && !String(entryId).startsWith('entry.0000000')) {
+          const entryId = String(GOOGLE_FORM_CONFIG.entries[key] || '').trim();
+          if (entryId && /^entry\.\d+$/.test(entryId) && !entryId.startsWith('entry.0000000')) {
             formData.append(entryId, String(val ?? ''));
           }
         };
 
-        mapVal('txId', tx.id);
-        mapVal('timestamp', tx.timestamp);
-        mapVal('shift', tx.shift);
-        mapVal('paymentMethod', tx.paymentMethod);
-        mapVal('itemsSummary', tx.itemsSummary);
-        mapVal('subtotal', Number(tx.subtotal).toFixed(2));
-        mapVal('discount', Number(tx.discount).toFixed(2));
-        mapVal('total', Number(tx.total).toFixed(2));
-        mapVal('tendered', Number(tx.tendered).toFixed(2));
-        mapVal('change', Number(tx.change).toFixed(2));
+        const isInv = payload.queueType === 'INVENTORY';
+        mapVal('reportType', payload.reportType || (isInv ? 'Inventory Report' : 'Sales Report'));
+        mapVal('txId', payload.id);
+        mapVal('timestamp', payload.timestamp);
+        mapVal('shift', payload.shift);
+        mapVal('paymentMethod', payload.paymentMethod);
+        mapVal('itemsSummary', payload.itemsSummary);
+        mapVal('lineDetails', payload.lineDetails || (isInv ? payload.inventorySummary : formatSaleLineDetails(payload)));
+        mapVal('subtotal', Number(payload.subtotal || 0).toFixed(2));
+        mapVal('discount', Number(payload.discount || 0).toFixed(2));
+        mapVal('total', Number(payload.total || 0).toFixed(2));
+        mapVal('tendered', Number(payload.tendered || 0).toFixed(2));
+        mapVal('change', Number(payload.change || 0).toFixed(2));
+        mapVal('inventorySummary', payload.inventorySummary || '');
+        mapVal('totalSkuCount', payload.totalSkuCount ?? '');
+        mapVal('totalStockUnits', payload.totalStockUnits ?? '');
 
+        return formData;
+      }
+
+      async function postPayloadToGoogleForm(payload) {
+        if (!isGoogleFormConfigured()) return false;
+        if (!navigator.onLine) return false;
+
+        const formData = buildPayloadParams(payload);
         if ([...formData.keys()].length === 0) return false;
 
         try {
-          await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+          await fetch(GOOGLE_FORM_CONFIG.formActionUrl.trim(), {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
@@ -689,26 +851,95 @@
         }
       }
 
-      async function syncSaleWithGoogleForm(tx) {
-        if (!isGoogleFormConfigured()) return;
+      async function flushPendingFormQueue(silentIfEmpty = true) {
+        if (!isGoogleFormConfigured()) return 0;
         const queue = getPendingFormQueue();
-        const sentNow = await postTxToGoogleForm(tx);
-        if (!sentNow) {
-          queue.push(tx);
+        if (queue.length === 0) {
+          if (!silentIfEmpty) showToast('No queued Google Form submissions.', 'info');
+          updateGFormStatusUI();
+          return 0;
+        }
+        if (!navigator.onLine) {
+          updateGFormStatusUI();
+          return 0;
+        }
+
+        const remaining = [];
+        let flushed = 0;
+        for (const item of queue) {
+          const ok = await postPayloadToGoogleForm(item);
+          if (ok) flushed += 1;
+          else remaining.push(item);
+        }
+        savePendingFormQueue(remaining);
+        updateGFormStatusUI();
+        if (flushed > 0) {
+          showToast(`Synced ${flushed} queued report(s) to Google Form!`, 'success');
+        }
+        return flushed;
+      }
+
+      async function syncSaleWithGoogleForm(tx) {
+        if (!GOOGLE_FORM_CONFIG.autoSyncSales) return;
+        const payload = {
+          ...tx,
+          queueType: 'SALE',
+          reportType: 'Sales Report',
+          lineDetails: formatSaleLineDetails(tx)
+        };
+        if (!isGoogleFormConfigured()) {
+          const queue = getPendingFormQueue();
+          queue.push(payload);
           savePendingFormQueue(queue);
-          showToast('Saved locally; queued for Google Form sync when online.', 'info');
+          updateGFormStatusUI();
+          return;
+        }
+
+        const queue = getPendingFormQueue();
+        const sentNow = await postPayloadToGoogleForm(payload);
+        if (!sentNow) {
+          queue.push(payload);
+          savePendingFormQueue(queue);
+          updateGFormStatusUI();
+          showToast('Sale saved locally; queued for Google Form auto-divert.', 'info');
           return;
         }
 
         if (queue.length > 0) {
-          const remaining = [];
-          for (const queuedTx of queue) {
-            const ok = await postTxToGoogleForm(queuedTx);
-            if (!ok) remaining.push(queuedTx);
-          }
-          savePendingFormQueue(remaining);
+          await flushPendingFormQueue(true);
+        } else {
+          updateGFormStatusUI();
         }
-        showToast('Sale auto-sent to Google Form!', 'success');
+        showToast('Sales report auto-diverted to Google Form!', 'success');
+      }
+
+      async function syncInventoryWithGoogleForm(reason = 'Inventory Update') {
+        if (!GOOGLE_FORM_CONFIG.autoSyncInventory) return;
+        const payload = buildInventorySnapshotPayload(reason);
+        if (!isGoogleFormConfigured()) {
+          const queue = getPendingFormQueue();
+          queue.push(payload);
+          savePendingFormQueue(queue);
+          updateGFormStatusUI();
+          return;
+        }
+
+        const queue = getPendingFormQueue();
+        const sentNow = await postPayloadToGoogleForm(payload);
+        if (!sentNow) {
+          queue.push(payload);
+          savePendingFormQueue(queue);
+          updateGFormStatusUI();
+          showToast('Inventory snapshot queued for Google Form sync.', 'info');
+          return;
+        }
+
+        if (queue.length > 0) {
+          await flushPendingFormQueue(true);
+        } else {
+          updateGFormStatusUI();
+        }
+        showToast('Inventory report auto-diverted to Google Form!', 'success');
       }
 
       // =======================================================================
@@ -846,11 +1077,14 @@
         }
       }
 
-      function saveProducts() {
+      function saveProducts(syncReason = null) {
         try {
           localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
         } catch (e) {
           console.warn('localStorage save warning:', e);
+        }
+        if (syncReason) {
+          syncInventoryWithGoogleForm(syncReason);
         }
       }
 
@@ -1180,7 +1414,7 @@
             }
           }
         });
-        saveProducts();
+        saveProducts('Sale Checkout');
 
         const now = new Date();
         const manilaDate = now.toLocaleString('en-US', { timeZone: 'Asia/Manila' });
@@ -1274,7 +1508,7 @@
             const num = parseFloat(input.value);
             if (isNaN(num) || num < 0) return;
             products[idx][field] = field === 'stock' ? Math.floor(num) : num;
-            saveProducts();
+            saveProducts(field === 'stock' ? 'Stock Adjustment' : 'Price Update');
             renderCategoryTabs();
             renderProducts();
             showToast('Inventory updated!', 'success');
@@ -1466,6 +1700,119 @@
       // =======================================================================
       // 11. EVENT LISTENERS WIRING
       // =======================================================================
+      const GENTRY_KEYS = [
+        'reportType', 'txId', 'timestamp', 'shift', 'paymentMethod',
+        'itemsSummary', 'lineDetails', 'subtotal', 'discount', 'total',
+        'tendered', 'change', 'inventorySummary', 'totalSkuCount', 'totalStockUnits'
+      ];
+
+      function populateGFormInputsFromConfig() {
+        const enabledCb = document.getElementById('gform-enabled-cb');
+        const salesCb = document.getElementById('gform-sync-sales-cb');
+        const invCb = document.getElementById('gform-sync-inv-cb');
+        const urlInput = document.getElementById('gform-action-url');
+        if (!enabledCb || !urlInput) return;
+
+        enabledCb.checked = Boolean(GOOGLE_FORM_CONFIG.enabled);
+        salesCb.checked = GOOGLE_FORM_CONFIG.autoSyncSales !== false;
+        invCb.checked = GOOGLE_FORM_CONFIG.autoSyncInventory !== false;
+        urlInput.value = GOOGLE_FORM_CONFIG.formActionUrl || '';
+
+        GENTRY_KEYS.forEach(k => {
+          const el = document.getElementById('gentry-' + k);
+          if (el) {
+            const val = GOOGLE_FORM_CONFIG.entries[k] || '';
+            el.value = String(val).startsWith('entry.0000000') ? '' : val;
+          }
+        });
+        updateGFormStatusUI();
+      }
+
+      function updateGFormStatusUI() {
+        const statusEl = document.getElementById('gform-queue-status');
+        if (!statusEl) return;
+        const qLen = getPendingFormQueue().length;
+        const stateText = isGoogleFormConfigured() ? 'ACTIVE' : 'READY (Needs Form URL & entry IDs)';
+        statusEl.textContent = `Status: ${stateText} • Queue: ${qLen}`;
+      }
+
+      function bindGoogleFormEvents() {
+        const toggleBtn = document.getElementById('btn-toggle-gform-panel');
+        const drawer = document.getElementById('gform-config-drawer');
+        if (toggleBtn && drawer) {
+          toggleBtn.addEventListener('click', () => {
+            drawer.classList.toggle('hidden');
+            if (!drawer.classList.contains('hidden')) {
+              populateGFormInputsFromConfig();
+            }
+          });
+        }
+
+        const saveBtn = document.getElementById('btn-save-gform-cfg');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            const enabled = Boolean(document.getElementById('gform-enabled-cb').checked);
+            const autoSyncSales = Boolean(document.getElementById('gform-sync-sales-cb').checked);
+            const autoSyncInventory = Boolean(document.getElementById('gform-sync-inv-cb').checked);
+            let formActionUrl = String(document.getElementById('gform-action-url').value || '').trim();
+            if (formActionUrl.includes('/viewform')) {
+              formActionUrl = formActionUrl.replace(/\/viewform.*$/, '/formResponse');
+              document.getElementById('gform-action-url').value = formActionUrl;
+            }
+
+            const entries = { ...DEFAULT_GFORM_CONFIG.entries };
+            GENTRY_KEYS.forEach(k => {
+              const el = document.getElementById('gentry-' + k);
+              const rawVal = el ? el.value.trim() : '';
+              entries[k] = rawVal || DEFAULT_GFORM_CONFIG.entries[k];
+            });
+
+            GOOGLE_FORM_CONFIG = {
+              enabled,
+              autoSyncSales,
+              autoSyncInventory,
+              formActionUrl,
+              entries
+            };
+            saveGoogleFormConfig(GOOGLE_FORM_CONFIG);
+            updateGFormStatusUI();
+            showToast('Google Form auto-divert settings saved!', 'success');
+            if (isGoogleFormConfigured()) {
+              flushPendingFormQueue(true);
+            }
+          });
+        }
+
+        const divertInvBtn = document.getElementById('btn-divert-inventory-now');
+        if (divertInvBtn) {
+          divertInvBtn.addEventListener('click', async () => {
+            if (!isGoogleFormConfigured()) {
+              showToast('Enable auto-divert and save a valid Google Form /formResponse URL first.', 'error');
+              return;
+            }
+            const prev = GOOGLE_FORM_CONFIG.autoSyncInventory;
+            GOOGLE_FORM_CONFIG.autoSyncInventory = true;
+            await syncInventoryWithGoogleForm('Manual Snapshot');
+            GOOGLE_FORM_CONFIG.autoSyncInventory = prev;
+          });
+        }
+
+        const flushBtn = document.getElementById('btn-flush-gform-queue');
+        if (flushBtn) {
+          flushBtn.addEventListener('click', async () => {
+            if (!isGoogleFormConfigured()) {
+              showToast('Configure and enable Google Form auto-divert first.', 'error');
+              return;
+            }
+            await flushPendingFormQueue(false);
+          });
+        }
+
+        window.addEventListener('online', () => {
+          flushPendingFormQueue(true);
+        });
+      }
+
       function bindUIEvents() {
         // Search & Custom Item Drawer
         const searchInput = document.getElementById('product-search');
@@ -1595,7 +1942,7 @@
             icon: icons[category] || '🛒'
           });
 
-          saveProducts();
+          saveProducts('New Product Added');
           renderInventoryTable();
           renderCategoryTabs();
           renderProducts();
@@ -1609,7 +1956,7 @@
             'Restore all 335 Banguis-Diez Farm and Garden / Minimart default items and stock quantities?',
             () => {
               products = cloneDefaults();
-              saveProducts();
+              saveProducts('Catalog Reset');
               renderInventoryTable();
               renderCategoryTabs();
               renderProducts();
@@ -1788,14 +2135,105 @@
       }
 
       // =======================================================================
+      // 11B. FULL-SCREEN STANDALONE PWA MANIFEST & SERVICE WORKER
+      // =======================================================================
+      let deferredPwaPrompt = null;
+
+      function setupPwaStandaloneMode() {
+        const installBtn = document.getElementById('btn-install-pwa');
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (isStandalone && installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPwaPrompt = e;
+          if (!isStandalone && installBtn) {
+            installBtn.classList.remove('hidden');
+            installBtn.classList.add('flex');
+          }
+        });
+
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (!deferredPwaPrompt) {
+              showToast('Use browser menu -> "Add to Home screen" for full-screen POS mode.', 'info');
+              return;
+            }
+            deferredPwaPrompt.prompt();
+            const choice = await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('flex');
+            if (choice && choice.outcome === 'accepted') {
+              showToast('Selda POS installed in full-screen standalone mode!', 'success');
+            }
+          });
+        }
+
+        window.addEventListener('appinstalled', () => {
+          deferredPwaPrompt = null;
+          if (installBtn) {
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('flex');
+          }
+          showToast('Selda POS launched as standalone app!', 'success');
+        });
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          const swCode = `
+            const CACHE_NAME = 'selda-diez-pos-pwa-v1';
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) => Promise.all(
+                  keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                ))
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request)
+                  .then((resp) => {
+                    const copy = resp.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy).catch(() => {}));
+                    return resp;
+                  })
+                  .catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      // =======================================================================
       // 12. BOOT APPLICATION
       // =======================================================================
+      setupPwaStandaloneMode();
       startPhilippineClock();
       setupLogoHandlers();
       loadProducts();
       loadSalesLog();
       loadShift();
+      bindGoogleFormEvents();
       bindUIEvents();
+      populateGFormInputsFromConfig();
+      flushPendingFormQueue(true);
       renderCategoryTabs();
       renderProducts();
       updateCartUI();
