@@ -2074,4 +2074,247 @@
             'Cash Sales (PHP)',
             'GCash Sales (PHP)',
             'Total Amount (PHP)',
-            '
+            'Paid (PHP)',
+            'Change (PHP)'
+          ];
+          const rows = [];
+          salesLog.forEach(tx => {
+            const breakdown = getTxCashAndGcash(tx);
+            const itemsList = (Array.isArray(tx.items) && tx.items.length > 0)
+              ? tx.items
+              : [{ name: tx.itemsSummary || 'Item', qty: 1, price: Number(tx.total || 0) }];
+
+            itemsList.forEach((it, lineIdx) => {
+              const qty = Number(it.qty || 1);
+              const unitPrice = Number(it.price || 0);
+              const lineSub = qty * unitPrice;
+              rows.push([
+                tx.id,
+                `"${tx.timestamp}"`,
+                `"${tx.shift}"`,
+                tx.paymentMethod,
+                lineIdx + 1,
+                `"${String(it.name || '').replace(/"/g, '""')}"`,
+                qty,
+                unitPrice.toFixed(2),
+                lineSub.toFixed(2),
+                lineIdx === 0 ? Number(tx.subtotal || tx.total).toFixed(2) : '',
+                lineIdx === 0 ? Number(tx.discount || 0).toFixed(2) : '',
+                lineIdx === 0 ? breakdown.cashSales.toFixed(2) : '',
+                lineIdx === 0 ? breakdown.gcashSales.toFixed(2) : '',
+                lineIdx === 0 ? Number(tx.total).toFixed(2) : '',
+                lineIdx === 0 ? Number(tx.tendered || tx.total).toFixed(2) : '',
+                lineIdx === 0 ? Number(tx.change || 0).toFixed(2) : ''
+              ]);
+            });
+          });
+          const dateStr = new Date().toISOString().slice(0, 10);
+          downloadCSV(`Banguis_Diez_Selda_Minimart_Detailed_Sales_${dateStr}.csv`, headers, rows);
+          showToast('Detailed Sales CSV downloaded!', 'success');
+        });
+
+        document.getElementById('btn-export-stock-csv').addEventListener('click', () => {
+          const headers = [
+            'Product ID',
+            'Product Name',
+            'Category',
+            'Unit Price (PHP)',
+            'Initial Stock',
+            'Running Out Stocks',
+            'Running Remaining Stocks'
+          ];
+          const rows = products.map(p => {
+            const m = getStockMetrics(p);
+            return [
+              p.id,
+              `"${p.name.replace(/"/g, '""')}"`,
+              `"${p.category}"`,
+              Number(p.price).toFixed(2),
+              m.initialStock,
+              m.runningOutStock,
+              m.remainingStock
+            ];
+          });
+          const dateStr = new Date().toISOString().slice(0, 10);
+          downloadCSV(`Banguis_Diez_Selda_Minimart_Inventory_${dateStr}.csv`, headers, rows);
+          showToast('Inventory Stock CSV downloaded!', 'success');
+        });
+
+        document.getElementById('btn-export-sales-html').addEventListener('click', () => {
+          if (salesLog.length === 0) {
+            showToast('No sales transactions to export yet.', 'error');
+            return;
+          }
+
+          let grandTotal = 0;
+          let grandCash = 0;
+          let grandGcash = 0;
+          let grandDiscount = 0;
+
+          const receiptBlocks = salesLog.map(tx => {
+            const b = getTxCashAndGcash(tx);
+            grandTotal += Number(tx.total || 0);
+            grandCash += b.cashSales;
+            grandGcash += b.gcashSales;
+            grandDiscount += Number(tx.discount || 0);
+
+            const itemsHtml = (Array.isArray(tx.items) && tx.items.length > 0)
+              ? tx.items.map(it => {
+                  const qty = Number(it.qty || 1);
+                  const price = Number(it.price || 0);
+                  return `<div class="row"><span>${qty}x ${escapeHTML(it.name)} @ ₱${price.toFixed(2)}</span><span>₱${(qty * price).toFixed(2)}</span></div>`;
+                }).join('')
+              : `<div class="row"><span>${escapeHTML(tx.itemsSummary || 'Items')}</span><span>₱${Number(tx.total).toFixed(2)}</span></div>`;
+
+            return `
+              <div class="tx-box">
+                <div class="row bold"><span>TX #: ${escapeHTML(tx.id)}</span><span>${escapeHTML(tx.paymentMethod)}</span></div>
+                <div class="meta">Date: ${escapeHTML(tx.timestamp)} | ${escapeHTML(tx.shift)}</div>
+                <div class="divider"></div>
+                ${itemsHtml}
+                <div class="divider"></div>
+                <div class="row"><span>Subtotal:</span><span>₱${Number(tx.subtotal || tx.total).toFixed(2)}</span></div>
+                ${Number(tx.discount || 0) > 0 ? `<div class="row"><span>Discount:</span><span>-₱${Number(tx.discount).toFixed(2)}</span></div>` : ''}
+                <div class="row bold"><span>TOTAL:</span><span>₱${Number(tx.total).toFixed(2)}</span></div>
+                <div class="row"><span>Paid (${escapeHTML(tx.paymentMethod)}):</span><span>₱${Number(tx.tendered || tx.total).toFixed(2)}</span></div>
+                <div class="row"><span>Change:</span><span>₱${Number(tx.change || 0).toFixed(2)}</span></div>
+              </div>
+            `;
+          }).join('');
+
+          const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' });
+          const htmlReport = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Selda Diez 24H Minimart - Receipt-Style Sales Report</title>
+<style>
+  body { font-family: 'Courier New', Courier, monospace; background: #f1f5f9; color: #0f172a; padding: 20px; }
+  .sheet { max-width: 420px; margin: 0 auto; background: #fff; padding: 20px; border: 1px solid #cbd5e1; }
+  .center { text-align: center; }
+  .bold { font-weight: bold; }
+  .meta { font-size: 11px; color: #334155; margin-top: 2px; }
+  .divider { border-top: 1px dashed #0f172a; margin: 8px 0; }
+  .row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin: 3px 0; }
+  .tx-box { border: 1px dashed #64748b; padding: 10px; margin-bottom: 12px; }
+  @media print { body { background: #fff; padding: 0; } .sheet { border: none; max-width: 100%; } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="center">
+      <div class="bold" style="font-size:15px;">BANGUIS-DIEZ FARM &amp; GARDEN</div>
+      <div class="bold" style="font-size:13px;">Selda Diez 24 Hours Minimart</div>
+      <div class="meta">Kidapawan City, North Cotabato</div>
+      <div class="meta">Generated: ${escapeHTML(nowStr)} (PST)</div>
+    </div>
+    <div class="divider"></div>
+    <div class="row bold"><span>Transactions:</span><span>${salesLog.length}</span></div>
+    <div class="row"><span>Cash Sales:</span><span>₱${grandCash.toFixed(2)}</span></div>
+    <div class="row"><span>GCash Sales:</span><span>₱${grandGcash.toFixed(2)}</span></div>
+    <div class="row"><span>Total Discounts:</span><span>₱${grandDiscount.toFixed(2)}</span></div>
+    <div class="row bold" style="font-size:14px;"><span>GRAND TOTAL:</span><span>₱${grandTotal.toFixed(2)}</span></div>
+    <div class="divider"></div>
+    ${receiptBlocks}
+    <div class="center meta">End of Receipt-Style Sales Report</div>
+  </div>
+</body>
+</html>`;
+
+          const blob = new Blob([htmlReport], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `Selda_Diez_Receipt_Report_${new Date().toISOString().slice(0, 10)}.html`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Receipt-Style HTML report downloaded!', 'success');
+        });
+
+        document.getElementById('btn-clear-sales-log').addEventListener('click', () => {
+          if (salesLog.length === 0) return;
+          openConfirmDialog(
+            'Clear Archived Sales',
+            'Ensure you have exported your Shift Sales CSV first. Clear all recorded transactions from this browser?',
+            () => {
+              salesLog = [];
+              selectedTxRecord = null;
+              saveSalesLog();
+              openReportModal();
+              showToast('Sales log cleared.', 'info');
+            }
+          );
+        });
+
+        // Confirm Dialog
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmDialog);
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+          if (pendingConfirmCallback) pendingConfirmCallback();
+          closeConfirmDialog();
+        });
+      }
+
+      // =======================================================================
+      // 11B. PWA INSTALL PROMPT & SERVICE WORKER REGISTRATION
+      // =======================================================================
+      function setupPWA() {
+        let deferredPrompt = null;
+        const installBtn = document.getElementById('btn-install-pwa');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (installBtn) {
+            installBtn.classList.remove('hidden');
+            installBtn.classList.add('inline-flex');
+          }
+        });
+
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              showToast('Selda POS installed!', 'success');
+            }
+            deferredPrompt = null;
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('inline-flex');
+          });
+        }
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          if (installBtn) {
+            installBtn.classList.add('hidden');
+            installBtn.classList.remove('inline-flex');
+          }
+        });
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      // =======================================================================
+      // 12. BOOT APPLICATION
+      // =======================================================================
+      startPhilippineClock();
+      setupLogoHandlers();
+      loadProducts();
+      loadSalesLog();
+      loadShift();
+      bindGoogleFormEvents();
+      bindUIEvents();
+      setupPWA();
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      flushPendingFormQueue(true);
+    });
+  </script>
+</body>
+</html>
