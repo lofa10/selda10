@@ -5098,6 +5098,8 @@
             'Receipt Subtotal (PHP)',
             'Discount (PHP)',
             'Total Amount (PHP)',
+            'Cash Sales (PHP)',
+            'GCash Sales (PHP)',
             'Paid (PHP)',
             'Change (PHP)',
             'Items Summary'
@@ -5107,6 +5109,10 @@
             const items = Array.isArray(tx.items) && tx.items.length > 0
               ? tx.items
               : [{ name: tx.itemsSummary || 'Item', qty: 1, price: tx.total }];
+            const txTotal = Number(tx.total) || 0;
+            const isGCash = String(tx.paymentMethod).toLowerCase().includes('gcash');
+            const cashSales = isGCash ? 0 : txTotal;
+            const gcashSales = isGCash ? txTotal : 0;
             items.forEach((item, idx) => {
               const qty = Number(item.qty) || 1;
               const unitPrice = Number(item.price) || 0;
@@ -5123,7 +5129,9 @@
                 lineSubtotal.toFixed(2),
                 Number(tx.subtotal).toFixed(2),
                 Number(tx.discount).toFixed(2),
-                Number(tx.total).toFixed(2),
+                txTotal.toFixed(2),
+                cashSales.toFixed(2),
+                gcashSales.toFixed(2),
                 Number(tx.tendered).toFixed(2),
                 Number(tx.change).toFixed(2),
                 `"${String(tx.itemsSummary || '').replace(/"/g, '""')}"`
