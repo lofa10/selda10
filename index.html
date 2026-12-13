@@ -200,9 +200,8 @@
         <div class="flex items-center bg-[#0D111A] border border-slate-800 rounded-xl px-3 py-2 gap-2">
           <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/35">24H</span>
           <select id="shift-selector" class="bg-transparent text-slate-100 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer">
-            <option value="Morning (6AM–2PM)" class="bg-[#0D111A] text-slate-100">Morning (6AM–2PM)</option>
-            <option value="Afternoon (2PM–10PM)" class="bg-[#0D111A] text-slate-100">Afternoon (2PM–10PM)</option>
-            <option value="Graveyard (10PM–6AM)" class="bg-[#0D111A] text-slate-100">Graveyard (10PM–6AM)</option>
+            <option value="Day Shift (8AM–8PM)" class="bg-[#0D111A] text-slate-100">Day Shift (8AM–8PM)</option>
+            <option value="Night Shift (8PM–8AM)" class="bg-[#0D111A] text-slate-100">Night Shift (8PM–8AM)</option>
           </select>
         </div>
 
@@ -4102,7 +4101,7 @@
       const STORAGE_KEYS = {
         PRODUCTS: 'selda_diez_pos_v5',
         SALES: 'selda_diez_sales_v4',
-        SHIFT: 'selda_diez_shift_v4',
+        SHIFT: 'selda_diez_shift_v5',
         LOGO: 'selda_diez_logo_v4'
       };
 
@@ -4278,8 +4277,20 @@
       function loadShift() {
         const shiftEl = document.getElementById('shift-selector');
         try {
-          const saved = localStorage.getItem(STORAGE_KEYS.SHIFT) || localStorage.getItem('selda_diez_shift_v3');
-          if (saved) shiftEl.value = saved;
+          const saved = localStorage.getItem(STORAGE_KEYS.SHIFT);
+          if (saved && [...shiftEl.options].some(o => o.value === saved)) {
+            shiftEl.value = saved;
+          } else {
+            // Auto-detect based on Philippine Standard Time (8AM-8PM Day, 8PM-8AM Night)
+            const manilaHour = parseInt(new Date().toLocaleTimeString('en-US', {
+              timeZone: 'Asia/Manila',
+              hour: '2-digit',
+              hour12: false
+            }), 10);
+            shiftEl.value = (manilaHour >= 8 && manilaHour < 20)
+              ? 'Day Shift (8AM–8PM)'
+              : 'Night Shift (8PM–8AM)';
+          }
         } catch (e) {}
 
         shiftEl.addEventListener('change', () => {
@@ -5074,22 +5085,54 @@
             showToast('No sales transactions to export yet.', 'error');
             return;
           }
-          const headers = ['Transaction ID', 'Date & Time (PST)', 'Shift', 'Payment Method', 'Items Sold', 'Subtotal (PHP)', 'Discount (PHP)', 'Total Amount (PHP)', 'Paid (PHP)', 'Change (PHP)'];
-          const rows = salesLog.map(tx => [
-            tx.id,
-            `"${tx.timestamp}"`,
-            `"${tx.shift}"`,
-            tx.paymentMethod,
-            `"${tx.itemsSummary.replace(/"/g, '""')}"`,
-            tx.subtotal.toFixed(2),
-            tx.discount.toFixed(2),
-            tx.total.toFixed(2),
-            tx.tendered.toFixed(2),
-            tx.change.toFixed(2)
-          ]);
+          const headers = [
+            'Transaction ID',
+            'Date & Time (PST)',
+            'Shift',
+            'Payment Method',
+            'Line #',
+            'Item Description',
+            'Qty',
+            'Unit Price (PHP)',
+            'Line Subtotal (PHP)',
+            'Receipt Subtotal (PHP)',
+            'Discount (PHP)',
+            'Total Amount (PHP)',
+            'Paid (PHP)',
+            'Change (PHP)',
+            'Items Summary'
+          ];
+          const rows = [];
+          salesLog.forEach(tx => {
+            const items = Array.isArray(tx.items) && tx.items.length > 0
+              ? tx.items
+              : [{ name: tx.itemsSummary || 'Item', qty: 1, price: tx.total }];
+            items.forEach((item, idx) => {
+              const qty = Number(item.qty) || 1;
+              const unitPrice = Number(item.price) || 0;
+              const lineSubtotal = unitPrice * qty;
+              rows.push([
+                `"${String(tx.id).replace(/"/g, '""')}"`,
+                `"${String(tx.timestamp).replace(/"/g, '""')}"`,
+                `"${String(tx.shift).replace(/"/g, '""')}"`,
+                `"${String(tx.paymentMethod).replace(/"/g, '""')}"`,
+                idx + 1,
+                `"${String(item.name).replace(/"/g, '""')}"`,
+                qty,
+                unitPrice.toFixed(2),
+                lineSubtotal.toFixed(2),
+                Number(tx.subtotal).toFixed(2),
+                Number(tx.discount).toFixed(2),
+                Number(tx.total).toFixed(2),
+                Number(tx.tendered).toFixed(2),
+                Number(tx.change).toFixed(2),
+                `"${String(tx.itemsSummary || '').replace(/"/g, '""')}"`
+              ]);
+            });
+          });
           const dateStr = new Date().toISOString().slice(0, 10);
           downloadCSV(`Banguis_Diez_Selda_Minimart_Sales_${dateStr}.csv`, headers, rows);
-          showToast('Shift Sales CSV downloaded!', 'success');
+          showToast('Itemized Shift Sales CSV downloaded!', 'success');
         });
 
         document.getElementById('btn-export-stock-csv').addEventListener('click', () => {
