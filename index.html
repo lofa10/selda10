@@ -197,6 +197,7 @@
       justify-content: space-between;
       gap: 8px;
       transition: 0.15s;
+      cursor: pointer;
     }
 
     .product-card:hover {
@@ -749,7 +750,6 @@
   </div>
 
   <script>
-    // Default Inventory Data
     const defaultProducts = [
       { id: 'BEV-001', name: 'GATORADE BLUE BOLT 12/237ML', category: 'Beverages', price: 22.00, stock: 24 },
       { id: 'BEV-002', name: 'COBRA ASTIG ENERGY DRINK CITRUS 12/290ML', category: 'Beverages', price: 22.00, stock: 30 },
@@ -978,13 +978,11 @@
       const timeStr = now.toTimeString().slice(0, 8);
       const txId = `TX-${Date.now().toString().slice(-6)}`;
 
-      // Deduct inventory
       cart.forEach(cartItem => {
         const prod = products.find(p => p.id === cartItem.id);
         if (prod) prod.stock -= cartItem.qty;
       });
 
-      // Allocate discount proportionally across line items so row sums match exact net total
       let remainingDiscount = discountAmount;
       const lineRecords = cart.map((item, index) => {
         const lineGross = +(item.price * item.qty).toFixed(2);
@@ -1060,8 +1058,7 @@
       lines.push('-------------------------------');
       lines.push('   Thank you for shopping!     ');
 
-      document.getElementById('receiptPrintArea').textContent = lines.join('
-');
+      document.getElementById('receiptPrintArea').textContent = lines.join('\n');
       document.getElementById('receiptModal').classList.add('open');
     }
 
@@ -1071,7 +1068,6 @@
         return;
       }
 
-      // Columns matching your report structure + Discount + Individual Item Row & Separate Quantity Column
       const headers = [
         'Transaction_ID',
         'Date',
@@ -1093,8 +1089,7 @@
 
       const escapeCSV = (val) => {
         const str = String(val ?? '');
-        if (str.includes(',') || str.includes('"') || str.includes('
-')) {
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
           return `"${str.replace(/"/g, '""')}"`;
         }
         return str;
@@ -1119,8 +1114,7 @@
         r.quantity
       ].map(escapeCSV).join(','));
 
-      const csvContent = '﻿' + [headers.join(','), ...rows].join('
-');
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
 
@@ -1134,7 +1128,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Inventory Modal Functions
     function openInventoryModal() {
       renderInventoryTable();
       document.getElementById('inventoryModal').classList.add('open');
@@ -1198,7 +1191,6 @@
       }
     }
 
-    // Shift Sales Modal & Void
     function openSalesModal() {
       const tbody = document.getElementById('salesTableBody');
       tbody.innerHTML = salesLog.map(r => `
