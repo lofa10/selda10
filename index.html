@@ -686,6 +686,7 @@
                 <th style="text-align:right;">+ Restock</th>
                 <th style="text-align:right;">− Running Out</th>
                 <th style="text-align:right;">= Remaining Stock</th>
+                <th style="text-align:center;">Action</th>
               </tr>
             </thead>
             <tbody id="stockTableBody"></tbody>
@@ -745,6 +746,10 @@
               <input type="number" id="customItemStock" placeholder="0" min="0" step="1" />
             </div>
           </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent-warn);font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="openPriceCheck" onchange="toggleOpenPriceInput()" style="width:auto;" />
+            Open Price (leave price open &amp; enter price when adding to order)
+          </label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);cursor:pointer;">
             <input type="checkbox" id="saveToCatalogCheck" checked style="width:auto;" />
             Save permanently to browser catalog
@@ -3599,6 +3604,7 @@
     // Self-Healing Storage Loader
     const CATALOG_VERSION = 'selda_diez_v2026_349_items';
     let savedCustom = JSON.parse(localStorage.getItem('selda_pos_custom_items') || '[]');
+    let deletedItemIds = JSON.parse(localStorage.getItem('selda_pos_deleted_ids') || '[]');
     let stockMap = JSON.parse(localStorage.getItem('selda_pos_stock_map') || '{}');
     let salesHistory = JSON.parse(localStorage.getItem('selda_pos_sales_v2') || '[]');
     let activeShift = localStorage.getItem('selda_pos_active_shift') || '8AM-8PM (Day Shift)';
@@ -3623,14 +3629,16 @@
 
     // Initialize or self-heal product catalog
     function buildCatalog() {
-      const merged = [...DEFAULT_PRODUCTS, ...savedCustom].map(item => {
-        const saved = stockMap[item.id] || { initialStock: item.initialStock || 0, restock: item.restock || 0 };
-        return {
-          ...item,
-          initialStock: Number(saved.initialStock) || 0,
-          restock: Number(saved.restock) || 0
-        };
-      });
+      const merged = [...DEFAULT_PRODUCTS, ...savedCustom]
+        .filter(item => !deletedItemIds.includes(item.id))
+        .map(item => {
+          const saved = stockMap[item.id] || { initialStock: item.initialStock || 0, restock: item.restock || 0 };
+          return {
+            ...item,
+            initialStock: Number(saved.initialStock) || 0,
+            restock: Number(saved.restock) || 0
+          };
+        });
       return merged;
     }
 
@@ -3784,7 +3792,7 @@
               <div class="product-name" title="${p.name}">${p.name}</div>
             </div>
             <div class="product-footer">
-              <span class="product-price">${formatPeso(p.price)}</span>
+              <span class="product-price" style="${p.openPrice ? 'color:var(--accent-warn);font-size:12.5px;' : ''}">${p.openPrice ? 'OPEN PRICE' : formatPeso(p.price)}</span>
               <span class="add-badge">+ ADD</span>
             </div>
           </div>
@@ -3796,17 +3804,29 @@
     function addToCart(productId) {
       const prod = products.find(p => p.id === productId);
       if (!prod) return;
-      const existing = cart.find(item => item.id === productId);
+      let unitPrice = prod.price;
+      if (prod.openPrice) {
+        const defaultHint = prod.price > 0 ? String(prod.price) : '';
+        const entered = prompt(`Enter current price (₱) for ${prod.name}:`, defaultHint);
+        if (entered === null) return;
+        const parsed = parseFloat(entered);
+        if (isNaN(parsed) || parsed < 0) {
+          alert('Please enter a valid price.');
+          return;
+        }
+        unitPrice = parsed;
+      }
+      const existing = cart.find(item => item.id === productId && item.price === unitPrice);
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...prod, qty: 1 });
+        cart.push({ ...prod, price: unitPrice, cartKey: `${productId}_${unitPrice}_${Date.now()}`, qty: 1 });
       }
       renderCart();
     }
 
-    function updateQty(productId, delta) {
-      const idx = cart.findIndex(item => item.id === productId);
+    function updateQty(cartKey, delta) {
+      const idx = cart.findIndex(item => (item.cartKey || String(item.id)) === String(cartKey));
       if (idx === -1) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
@@ -3855,9 +3875,9 @@
               <div class="cart-row-unit">${formatPeso(item.price)} each</div>
             </div>
             <div class="cart-controls">
-              <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+              <button class="qty-btn" onclick="updateQty('${item.cartKey || item.id}', -1)">−</button>
               <span class="qty-val">${item.qty}</span>
-              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+              <button class="qty-btn" onclick="updateQty('${item.cartKey || item.id}', 1)">+</button>
               <span class="cart-row-sub">${formatPeso(item.price * item.qty)}</span>
             </div>
           </div>
@@ -4014,7 +4034,7 @@
           <tr>
             <td><strong>${p.name}</strong></td>
             <td style="color:var(--text-muted);font-size:11px;">${p.category}</td>
-            <td style="text-align:right;font-family:var(--font-mono);">${formatPeso(p.price)}</td>
+            <td style="text-align:right;font-family:var(--font-mono);color:${p.openPrice ? 'var(--accent-warn)' : 'inherit'};">${p.openPrice ? 'OPEN' : formatPeso(p.price)}</td>
             <td style="text-align:right;">
               <input type="number" class="stock-num-input" value="${m.initial}" min="0"
                 onchange="updateProductStock(${p.id}, 'initialStock', this.value)" />
@@ -4025,6 +4045,9 @@
             </td>
             <td style="text-align:right;font-family:var(--font-mono);color:var(--accent-warn);">${m.runningOut}</td>
             <td style="text-align:right;font-family:var(--font-mono);font-weight:700;color:${remColor};" id="remCell_${p.id}">${m.remaining}</td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-danger btn-xs" onclick="deleteProductFromStockManager(${p.id})">Delete</button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -4070,9 +4093,20 @@
     }
 
     // Custom Item Modal
+    function toggleOpenPriceInput() {
+      const isOpen = document.getElementById('openPriceCheck').checked;
+      const priceInput = document.getElementById('customItemPrice');
+      priceInput.disabled = isOpen;
+      priceInput.placeholder = isOpen ? 'Open (Entered at POS)' : '0.00';
+      if (isOpen) priceInput.value = '';
+    }
+
     function openAddModal() {
       document.getElementById('customItemName').value = '';
       document.getElementById('customItemPrice').value = '';
+      document.getElementById('customItemPrice').disabled = false;
+      document.getElementById('customItemPrice').placeholder = '0.00';
+      document.getElementById('openPriceCheck').checked = false;
       document.getElementById('customItemStock').value = '0';
       document.getElementById('addItemModal').classList.add('open');
       document.getElementById('customItemName').focus();
@@ -4081,16 +4115,22 @@
     function saveCustomItem() {
       const name = document.getElementById('customItemName').value.trim().toUpperCase();
       const category = document.getElementById('customItemCategory').value;
-      const price = parseFloat(document.getElementById('customItemPrice').value);
+      const openPrice = document.getElementById('openPriceCheck').checked;
+      const rawPrice = parseFloat(document.getElementById('customItemPrice').value);
       const initialStock = parseInt(document.getElementById('customItemStock').value, 10) || 0;
       const savePermanent = document.getElementById('saveToCatalogCheck').checked;
 
-      if (!name || isNaN(price) || price < 0) {
-        alert('Please enter a valid item name and price.');
+      if (!name) {
+        alert('Please enter a valid item name.');
+        return;
+      }
+      if (!openPrice && (isNaN(rawPrice) || rawPrice < 0)) {
+        alert('Please enter a valid unit price, or check "Open Price".');
         return;
       }
 
-      const newItem = { id: Date.now(), name, category, price, initialStock, restock: 0 };
+      const price = openPrice ? 0 : rawPrice;
+      const newItem = { id: Date.now(), name, category, price, openPrice, initialStock, restock: 0 };
 
       if (savePermanent) {
         savedCustom.push(newItem);
@@ -4099,11 +4139,49 @@
         persistStockMap();
         renderCategories();
         renderProducts();
+        if (document.getElementById('stockModal').classList.contains('open')) {
+          renderStockTable();
+        }
       }
 
-      cart.push({ ...newItem, qty: 1 });
-      renderCart();
+      if (openPrice) {
+        const entered = prompt(`Enter current price (₱) for ${name}:`, '');
+        if (entered !== null) {
+          const parsed = parseFloat(entered);
+          if (!isNaN(parsed) && parsed >= 0) {
+            cart.push({ ...newItem, price: parsed, cartKey: `${newItem.id}_${parsed}_${Date.now()}`, qty: 1 });
+            renderCart();
+          }
+        }
+      } else {
+        cart.push({ ...newItem, cartKey: `${newItem.id}_${price}_${Date.now()}`, qty: 1 });
+        renderCart();
+      }
       closeModal('addItemModal');
+    }
+
+    function deleteProductFromStockManager(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      if (!confirm(`Delete "${prod.name}" from the catalog and Stock Manager?`)) return;
+
+      products = products.filter(p => p.id !== productId);
+      savedCustom = savedCustom.filter(p => p.id !== productId);
+      localStorage.setItem('selda_pos_custom_items', JSON.stringify(savedCustom));
+
+      if (!deletedItemIds.includes(productId)) {
+        deletedItemIds.push(productId);
+        localStorage.setItem('selda_pos_deleted_ids', JSON.stringify(deletedItemIds));
+      }
+
+      delete stockMap[productId];
+      localStorage.setItem('selda_pos_stock_map', JSON.stringify(stockMap));
+
+      cart = cart.filter(item => item.id !== productId);
+      renderCart();
+      renderCategories();
+      renderProducts();
+      renderStockTable();
     }
 
     // Sales Reports & Void Functions
