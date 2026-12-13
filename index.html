@@ -17,6 +17,8 @@
       --accent-cyan-light: #7DD3FC;
       --accent-emerald: #10B981;
       --accent-emerald-light: #34D399;
+      --accent-amber: #FBBF24;
+      --accent-rose: #F43F5E;
     }
 
     body {
@@ -34,7 +36,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Glassmorphic Elevated Panels */
     .glass-panel {
       background: rgba(13, 17, 26, 0.92);
       backdrop-filter: blur(12px);
@@ -90,7 +91,6 @@
       box-shadow: 0 6px 24px rgba(56, 189, 248, 0.38);
     }
 
-    /* Refined Slim Scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -106,7 +106,6 @@
       background: rgba(56, 189, 248, 0.5);
     }
 
-    /* 58mm / 80mm Thermal Receipt Print Formatting */
     @media print {
       body * {
         visibility: hidden !important;
@@ -153,7 +152,6 @@
             alt="Selda Diez 24 Hours Minimart - Banguis-Diez Farm and Garden"
             class="h-14 sm:h-16 md:h-[68px] w-auto object-contain block"
           />
-          <!-- Clean SVG/Badge Fallback if logo.jpeg & logo.jpg are absent -->
           <div id="header-logo-fallback" class="hidden px-3.5 py-2 bg-[#0D111A] flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#38BDF8]/20 to-[#10B981]/20 border border-[#38BDF8]/50 flex flex-col items-center justify-center text-center">
               <span class="text-xs font-black text-[#38BDF8] leading-none">24</span>
@@ -194,14 +192,11 @@
 
       <!-- RIGHT: Live PST Clock, Shift Selector & Modals -->
       <div class="flex flex-wrap items-center justify-center xl:justify-end gap-2 sm:gap-2.5 shrink-0">
-
-        <!-- Live Digital Clock (Asia/Manila) -->
         <div class="bg-[#0D111A] border border-slate-800 rounded-xl px-3.5 py-1.5 text-center sm:text-right min-w-[142px]">
           <div id="live-clock" class="text-[#38BDF8] font-extrabold text-sm sm:text-base tracking-wider tabular-nums">--:--:-- --</div>
           <div id="live-date" class="text-slate-400 text-[11px] font-medium tabular-nums">Loading PST...</div>
         </div>
 
-        <!-- 24H Shift Selector -->
         <div class="flex items-center bg-[#0D111A] border border-slate-800 rounded-xl px-3 py-2 gap-2">
           <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/35">24H</span>
           <select id="shift-selector" class="bg-transparent text-slate-100 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer">
@@ -211,13 +206,11 @@
           </select>
         </div>
 
-        <!-- Products & Stock Modal Trigger -->
         <button id="btn-open-inventory" type="button" class="flex items-center gap-1.5 bg-[#0D111A] hover:bg-[#151C2B] text-slate-100 border border-slate-700/80 hover:border-[#10B981]/60 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition">
           <svg class="w-4 h-4 text-[#10B981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
           <span>Products &amp; Stock</span>
         </button>
 
-        <!-- Sales & CSV Export Modal Trigger -->
         <button id="btn-open-report" type="button" class="btn-cyan flex items-center gap-1.5 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl">
           <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>Sales &amp; CSV Export</span>
@@ -240,7 +233,7 @@
             id="product-search"
             type="text"
             autocomplete="off"
-            placeholder="Search product name (e.g. Rice, Egg, Feeds, Coke) & press Enter..."
+            placeholder="Search SKU or product name (e.g. CHIPPY, COBRA, TANDUAY, LIGHTER) & press Enter..."
             class="w-full pl-11 pr-20 py-3 rounded-xl bg-[#07090E] text-slate-100 placeholder-slate-500 font-medium text-sm sm:text-base border border-slate-800 focus:outline-none focus:border-[#38BDF8] focus:ring-2 focus:ring-[#38BDF8]/25 transition"
           />
           <button id="clear-search-btn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-lg transition">
@@ -267,11 +260,15 @@
           <input id="custom-name" type="text" required placeholder="Item Name (e.g. Repacked Sugar 1/2kg)" class="sm:col-span-5 px-3 py-2.5 rounded-xl border border-slate-800 bg-[#07090E] text-slate-100 placeholder-slate-500 font-medium text-sm focus:outline-none focus:border-[#38BDF8]" />
           <input id="custom-price" type="number" step="0.01" min="0.5" required placeholder="Price (₱)" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-800 bg-[#07090E] text-[#34D399] placeholder-slate-500 font-bold text-sm tabular-nums focus:outline-none focus:border-[#10B981]" />
           <select id="custom-category" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-slate-800 bg-[#07090E] text-slate-200 font-medium text-xs focus:outline-none focus:border-[#38BDF8]">
-            <option value="Groceries & Rice">Groceries</option>
-            <option value="Drinks">Drinks</option>
-            <option value="Snacks">Snacks</option>
-            <option value="School Supplies">School</option>
-            <option value="AgriVet & Pet">AgriVet</option>
+            <option value="Snacks, Biscuits & Confectionery">Snacks</option>
+            <option value="Beverages & Juices">Beverages</option>
+            <option value="Alcoholic Beverages">Alcoholic</option>
+            <option value="Coffee, Milk & Dairy">Dairy &amp; Coffee</option>
+            <option value="Condiments, Sauces & Cooking">Condiments</option>
+            <option value="Canned & Jarred Goods">Canned</option>
+            <option value="Instant Noodles & Pasta">Noodles</option>
+            <option value="Personal Care, Health & Hygiene">Personal Care</option>
+            <option value="Household & Laundry Care">Household</option>
           </select>
           <button type="submit" class="sm:col-span-2 btn-emerald font-extrabold text-sm py-2.5 px-3 rounded-xl">
             Add Item
@@ -292,7 +289,6 @@
     <!-- RIGHT COLUMN: CURRENT ORDER CART & CHECKOUT REGISTER -->
     <aside class="lg:col-span-5 xl:col-span-4 glass-panel rounded-2xl flex flex-col overflow-hidden">
 
-      <!-- Cart Header -->
       <div class="bg-[#0B0F17] px-4 py-3 flex items-center justify-between border-b border-slate-800/90">
         <div class="flex items-center gap-2">
           <svg class="w-5 h-5 text-[#38BDF8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -304,7 +300,6 @@
         </button>
       </div>
 
-      <!-- Scrollable Cart Items List -->
       <div id="cart-items-container" class="flex-1 overflow-y-auto p-3 space-y-2 min-h-[200px] max-h-[340px] bg-[#07090E]/70">
         <div id="empty-cart-msg" class="h-full flex flex-col items-center justify-center text-center py-10 px-4 text-slate-400">
           <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mb-2.5">
@@ -315,10 +310,7 @@
         </div>
       </div>
 
-      <!-- Checkout Financial Summary & Payment -->
       <div class="bg-[#0B0F17] border-t border-slate-800/90 p-3.5 space-y-3">
-
-        <!-- Subtotal, Discount & Icy Cyan Total Due -->
         <div class="space-y-1.5 text-sm">
           <div class="flex justify-between text-slate-400 font-medium">
             <span>Subtotal</span>
@@ -341,7 +333,6 @@
           </div>
         </div>
 
-        <!-- Payment Method Toggle (CASH vs GCASH / E-WALLET) -->
         <div class="grid grid-cols-2 gap-2">
           <button id="pay-method-cash" type="button" class="py-2 px-3 rounded-xl font-extrabold text-xs uppercase tracking-wider border border-[#10B981]/60 bg-[#10B981]/15 text-[#34D399] transition">
             💵 Cash
@@ -351,7 +342,6 @@
           </button>
         </div>
 
-        <!-- Cash Tendered & Quick Denomination Buttons -->
         <div id="cash-payment-box" class="space-y-2 bg-[#07090E] p-2.5 rounded-xl border border-slate-800/90">
           <div class="flex items-center justify-between gap-2">
             <label for="cash-tendered" class="text-xs font-bold text-slate-400 uppercase">Cash Received (₱)</label>
@@ -377,12 +367,10 @@
           </div>
         </div>
 
-        <!-- Primary Emerald Checkout Action -->
         <button id="complete-sale-btn" type="button" class="w-full btn-emerald py-3.5 px-4 rounded-xl font-black text-sm sm:text-base uppercase tracking-wider active:scale-[0.99] flex items-center justify-center gap-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           <span>Record Sale &amp; Receipt</span>
         </button>
-
       </div>
     </aside>
   </main>
@@ -398,7 +386,6 @@
         <button id="btn-close-receipt-x" type="button" class="text-slate-400 hover:text-white font-bold text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Printable 58mm/80mm Receipt Area -->
       <div class="p-3.5 bg-[#07090E]">
         <div id="printable-receipt" class="p-5 bg-white text-black font-mono text-xs leading-relaxed rounded-lg shadow-inner">
           <div class="text-center border-b border-dashed border-black pb-2 mb-2">
@@ -428,44 +415,76 @@
     </div>
   </div>
 
-  <!-- MODAL 2: PRODUCTS & STOCK MANAGER -->
+  <!-- MODAL 2: UPGRADED PRODUCTS & STOCK MANAGER (WITH SEARCH, RESTOCK & FORMULA) -->
   <div id="inventory-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-[#0D111A] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-700/80 shadow-2xl">
+    <div class="bg-[#0D111A] rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-700/80 shadow-2xl">
       <div class="bg-[#090C13] text-slate-100 px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
         <div>
           <h2 class="font-extrabold text-base sm:text-lg text-[#34D399] uppercase tracking-wide">Products &amp; Stock Manager</h2>
-          <p class="text-xs text-slate-400">Add new items, edit prices (₱), or adjust stock counts. Changes save automatically.</p>
+          <p class="text-xs text-slate-400">Formula: <span class="text-[#38BDF8] font-bold">INITIAL STOCK</span> + <span class="text-[#34D399] font-bold">RESTOCK</span> - <span class="text-rose-400 font-bold">RUNNING OUT STOCK</span> = <span class="text-amber-300 font-bold">RUNNING REMAINING STOCK</span>. Changes save automatically.</p>
         </div>
         <button id="btn-close-inventory-x" type="button" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
       <!-- Add New Product Form -->
-      <form id="add-product-form" class="p-4 bg-[#111622] border-b border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+      <form id="add-product-form" class="p-3.5 bg-[#111622] border-b border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
         <input id="new-prod-name" type="text" required placeholder="Product Name (e.g. Sinandomeng Rice 1kg)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-slate-100 placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-[#38BDF8]" />
         <select id="new-prod-cat" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-slate-100 text-sm font-medium focus:outline-none focus:border-[#38BDF8]">
-          <option value="Groceries & Rice">Groceries &amp; Rice</option>
-          <option value="Drinks">Drinks</option>
-          <option value="Snacks">Snacks</option>
-          <option value="School Supplies">School Supplies</option>
-          <option value="AgriVet & Pet">AgriVet &amp; Pet</option>
+          <option value="Snacks, Biscuits & Confectionery">Snacks, Biscuits &amp; Confectionery</option>
+          <option value="Beverages & Juices">Beverages &amp; Juices</option>
+          <option value="Alcoholic Beverages">Alcoholic Beverages</option>
+          <option value="Coffee, Milk & Dairy">Coffee, Milk &amp; Dairy</option>
+          <option value="Condiments, Sauces & Cooking">Condiments, Sauces &amp; Cooking</option>
+          <option value="Canned & Jarred Goods">Canned &amp; Jarred Goods</option>
+          <option value="Instant Noodles & Pasta">Instant Noodles &amp; Pasta</option>
+          <option value="Personal Care, Health & Hygiene">Personal Care, Health &amp; Hygiene</option>
+          <option value="Household & Laundry Care">Household &amp; Laundry Care</option>
         </select>
-        <input id="new-prod-price" type="number" step="0.01" min="0.5" required placeholder="Price (₱)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-[#34D399] placeholder-slate-500 text-sm font-bold tabular-nums focus:outline-none focus:border-[#10B981]" />
+        <input id="new-prod-price" type="number" step="0.01" min="0" required placeholder="Price (₱)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-[#34D399] placeholder-slate-500 text-sm font-bold tabular-nums focus:outline-none focus:border-[#10B981]" />
         <input id="new-prod-stock" type="number" min="0" required placeholder="Initial Stock" class="sm:col-span-1 px-2.5 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-slate-100 placeholder-slate-500 text-sm font-bold tabular-nums focus:outline-none focus:border-[#38BDF8]" />
         <button type="submit" class="sm:col-span-2 btn-emerald font-extrabold text-xs uppercase py-2 px-3 rounded-xl">
           + Add Item
         </button>
       </form>
 
+      <!-- Search & Filter Bar inside Stock Manager -->
+      <div class="px-4 py-2.5 bg-[#0B0F17] border-b border-slate-800 flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 min-w-[220px]">
+          <input
+            id="stock-manager-search"
+            type="text"
+            placeholder="Search item name, SKU, or category in stock manager..."
+            class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-slate-100 placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-[#38BDF8]"
+          />
+          <svg class="w-4 h-4 text-[#38BDF8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <button id="clear-stock-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold">&times;</button>
+        </div>
+
+        <select id="stock-manager-category" class="px-3 py-2 rounded-xl border border-slate-700/80 bg-[#07090E] text-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#38BDF8]">
+          <option value="ALL">All Categories</option>
+        </select>
+
+        <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2">
+          <input id="stock-low-only" type="checkbox" class="rounded accent-[#FBBF24]" />
+          <span>Low Stock (&le; 5)</span>
+        </label>
+
+        <span id="stock-filter-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#38BDF8]/15 text-[#7DD3FC] border border-[#38BDF8]/30 tabular-nums">0 items</span>
+      </div>
+
       <!-- Inline Stock & Price Editor Table -->
       <div class="flex-1 overflow-y-auto p-4 bg-[#07090E]">
         <div class="overflow-x-auto rounded-xl border border-slate-800">
-          <table class="w-full text-left border-collapse text-sm">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-[#0D111A] text-[#7DD3FC] text-xs uppercase border-b border-slate-800">
-                <th class="p-2.5">Product Name</th>
+              <tr class="bg-[#0D111A] text-[#7DD3FC] text-[11px] uppercase border-b border-slate-800">
+                <th class="p-2.5">SKU / Product Name</th>
                 <th class="p-2.5">Category</th>
                 <th class="p-2.5">Price (₱)</th>
-                <th class="p-2.5">Stock</th>
+                <th class="p-2.5">Initial<br>Stock</th>
+                <th class="p-2.5">Restock<br>(Additional)</th>
+                <th class="p-2.5">Running<br>Out Stocks</th>
+                <th class="p-2.5">Running<br>Remaining</th>
                 <th class="p-2.5 text-right">Action</th>
               </tr>
             </thead>
@@ -476,7 +495,7 @@
 
       <div class="p-3.5 bg-[#090C13] border-t border-slate-800 flex flex-wrap justify-between items-center gap-2">
         <button id="btn-reset-default-stock" type="button" class="text-xs font-bold text-[#7DD3FC] hover:text-white bg-[#38BDF8]/10 hover:bg-[#38BDF8]/25 border border-[#38BDF8]/35 px-3.5 py-2 rounded-xl transition">
-          Reset Default Stock &amp; Restore Default Catalog
+          Reset Default Stock &amp; Restore Default Catalog (335 Items)
         </button>
         <button id="btn-close-inventory-done" type="button" class="btn-emerald font-extrabold text-xs uppercase px-5 py-2.5 rounded-xl">
           Done &amp; Save
@@ -496,7 +515,6 @@
         <button id="btn-close-report-x" type="button" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <!-- KPI Summary Cards -->
       <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#111622] border-b border-slate-800">
         <div class="bg-[#07090E] p-3 rounded-xl border border-[#10B981]/35">
           <div class="text-[11px] font-semibold text-slate-400 uppercase">Total Sales</div>
@@ -516,7 +534,6 @@
         </div>
       </div>
 
-      <!-- Recent Transactions Table -->
       <div class="flex-1 overflow-y-auto p-4 bg-[#07090E]">
         <div class="overflow-x-auto rounded-xl border border-slate-800">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -535,7 +552,6 @@
         </div>
       </div>
 
-      <!-- Export & Clear Actions -->
       <div class="p-3.5 bg-[#090C13] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <button id="btn-clear-sales-log" type="button" class="text-xs font-semibold text-rose-400 hover:bg-rose-500/15 px-3 py-2 rounded-xl transition">
           Clear Archived Sales
@@ -572,66 +588,3382 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // =======================================================================
-      // 1. DEFAULT STARTER PRODUCT CATALOG (29 MINIMART & AGRIVET ITEMS)
+      // 1. DEFAULT PRODUCT CATALOG (FROM YOUR UPLOADED CATALOG & STOCK FILES)
       // =======================================================================
       const DEFAULT_PRODUCTS = [
-        // Groceries & Rice
-        { id: 'P001', name: 'Well-Milled Rice (1 kg)', category: 'Groceries & Rice', price: 52.00, stock: 150, icon: '🌾' },
-        { id: 'P002', name: 'Well-Milled Rice (25 kg Sack)', category: 'Groceries & Rice', price: 1250.00, stock: 20, icon: '🌾' },
-        { id: 'P003', name: 'Jasmine Rice (1 kg)', category: 'Groceries & Rice', price: 58.00, stock: 100, icon: '🍚' },
-        { id: 'P004', name: 'Fresh Eggs (1 Tray / 30 pcs)', category: 'Groceries & Rice', price: 245.00, stock: 35, icon: '🥚' },
-        { id: 'P005', name: 'Fresh Eggs (Per Piece)', category: 'Groceries & Rice', price: 9.00, stock: 300, icon: '🥚' },
-        { id: 'P006', name: 'Cooking Oil (1 Liter)', category: 'Groceries & Rice', price: 95.00, stock: 45, icon: '🫗' },
-        { id: 'P007', name: 'Silver Swan Soy Sauce (385ml)', category: 'Groceries & Rice', price: 24.00, stock: 60, icon: '🍾' },
-        { id: 'P008', name: 'Lucky Me Pancit Canton Original', category: 'Groceries & Rice', price: 16.00, stock: 120, icon: '🍜' },
-        { id: 'P009', name: 'Nescafe 3-in-1 Twin Pack', category: 'Groceries & Rice', price: 15.00, stock: 150, icon: '☕' },
-
-        // Drinks
-        { id: 'P010', name: 'Coca-Cola 1.5L', category: 'Drinks', price: 72.00, stock: 40, icon: '🥤' },
-        { id: 'P011', name: 'Sprite 1.5L', category: 'Drinks', price: 72.00, stock: 36, icon: '🥤' },
-        { id: 'P012', name: "Nature's Spring Water (500ml)", category: 'Drinks', price: 15.00, stock: 144, icon: '💧' },
-        { id: 'P013', name: 'Sting Energy Drink (240ml)', category: 'Drinks', price: 22.00, stock: 72, icon: '⚡' },
-        { id: 'P014', name: 'C2 Apple Green Tea (500ml)', category: 'Drinks', price: 30.00, stock: 60, icon: '🧃' },
-
-        // Snacks
-        { id: 'P015', name: 'Piattos Cheese 40g', category: 'Snacks', price: 20.00, stock: 85, icon: '🥔' },
-        { id: 'P016', name: 'Nova Multigrain 40g', category: 'Snacks', price: 20.00, stock: 80, icon: '🌽' },
-        { id: 'P017', name: 'SkyFlakes Crackers Single', category: 'Snacks', price: 9.00, stock: 110, icon: '🍘' },
-        { id: 'P018', name: 'Fudgee Barr Chocolate', category: 'Snacks', price: 11.00, stock: 90, icon: '🍫' },
-
-        // School Supplies
-        { id: 'P019', name: 'Spiral Notebook (80 Leaves)', category: 'School Supplies', price: 28.00, stock: 50, icon: '📓' },
-        { id: 'P020', name: 'HBW Ballpen (Black/Blue)', category: 'School Supplies', price: 10.00, stock: 100, icon: '🖊️' },
-        { id: 'P021', name: 'Mongol Pencil #2', category: 'School Supplies', price: 12.00, stock: 80, icon: '✏️' },
-        { id: 'P022', name: 'Bond Paper A4 (20 Sheets)', category: 'School Supplies', price: 15.00, stock: 65, icon: '📄' },
-
-        // AgriVet & Pet
-        { id: 'P023', name: 'Hog Grower Feeds (1 kg)', category: 'AgriVet & Pet', price: 38.00, stock: 200, icon: '🐖' },
-        { id: 'P024', name: 'Chicken Layer Mash (1 kg)', category: 'AgriVet & Pet', price: 36.00, stock: 180, icon: '🐓' },
-        { id: 'P025', name: 'Integra 3000 Gamefowl (1 kg)', category: 'AgriVet & Pet', price: 46.00, stock: 120, icon: '🐓' },
-        { id: 'P026', name: 'Adult Dog Food Repack (1 kg)', category: 'AgriVet & Pet', price: 85.00, stock: 90, icon: '🐕' },
-        { id: 'P027', name: 'Cat Food Tuna Repack (1 kg)', category: 'AgriVet & Pet', price: 95.00, stock: 70, icon: '🐈' },
-        { id: 'P028', name: 'Tilapia Fish Feeds (1 kg)', category: 'AgriVet & Pet', price: 42.00, stock: 100, icon: '🐟' },
-        { id: 'P029', name: 'Complete Fertilizer 14-14-14 (1 kg)', category: 'AgriVet & Pet', price: 48.00, stock: 85, icon: '🌱' }
-      ];
+  {
+    "id": "CHI13Y",
+    "sku": "CHI13Y",
+    "name": "CHIPPY SNACK CHILI & CHEESE 108G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 30.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHI02Y",
+    "sku": "CHI02Y",
+    "name": "CHIPPY SNACK BARBEQUE 108G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 30.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN23",
+    "sku": "MAN23",
+    "name": "MANG JUAN KROPEK SWEET CHILI HIPON 18/80G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 29.0,
+    "initialStock": 18,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "GAT43",
+    "sku": "GAT43",
+    "name": "GATORADE BLUE BOLT 12/237ML",
+    "category": "Beverages & Juices",
+    "price": 25.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COB09",
+    "sku": "COB09",
+    "name": "COBRA ASTIG ENERGY DRINK CITRUS 12/290ML",
+    "category": "Beverages & Juices",
+    "price": 22.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COB08",
+    "sku": "COB08",
+    "name": "COBRA ASTIG ENERGY DRINK ORIGINAL 12/290ML",
+    "category": "Beverages & Juices",
+    "price": 22.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "EXT17",
+    "sku": "EXT17",
+    "name": "EXTRA JOSS MAXX ENERGY DRINK MIXED FRUIT 12/237ML",
+    "category": "Beverages & Juices",
+    "price": 17.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN14Y",
+    "sku": "TAN14Y",
+    "name": "TANDUAY SELECT 700ML",
+    "category": "Alcoholic Beverages",
+    "price": 186.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEW05Y",
+    "sku": "DEW05Y",
+    "name": "DEWBERRY STRAWBERRIES `N CREAM 10/33G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 9.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG33CY",
+    "sku": "MAG33CY",
+    "name": "MAGIC FLAKES 10+1/28G-P",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 33,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAX16Y",
+    "sku": "MAX16Y",
+    "name": "MAXX CANDY FRESH 50'S",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 150,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MOD12AY",
+    "sku": "MOD12AY",
+    "name": "MODESS COTTONY SOFT REGULAR WINGS 8+2'S-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 5.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN01Y",
+    "sku": "MAN01Y",
+    "name": "MANG TOMAS ALL-AROUND SARSA 325G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 42.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HOL06Y",
+    "sku": "HOL06Y",
+    "name": "HOLIDAY CORNED BEEF 160G(150G)",
+    "category": "Canned & Jarred Goods",
+    "price": 40.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MRC12Y",
+    "sku": "MRC12Y",
+    "name": "MR.CHIPS CHEESE 98G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 28.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HOL04Y",
+    "sku": "HOL04Y",
+    "name": "HOLIDAY CARNE NORTE 100G",
+    "category": "Canned & Jarred Goods",
+    "price": 25.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HOL02Y",
+    "sku": "HOL02Y",
+    "name": "HOLIDAY BEEF LOAF 150G",
+    "category": "Canned & Jarred Goods",
+    "price": 24.0,
+    "initialStock": 7,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL02Y",
+    "sku": "SIL02Y",
+    "name": "SILVER SWAN SOY SAUCE 350ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 24.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL74Y",
+    "sku": "SIL74Y",
+    "name": "SILVER SWAN SOY SAUCE PACK 200ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 13.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN20Y",
+    "sku": "MAN20Y",
+    "name": "MANG JUAN KROPEK SPICY FRIED PUSIT 22G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN10Y",
+    "sku": "MAN10Y",
+    "name": "MANG JUAN CHIK'N SKIN 17G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN08Y",
+    "sku": "MAN08Y",
+    "name": "MANG JUAN SUKA'T SILI 26G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAN06Y",
+    "sku": "MAN06Y",
+    "name": "MANG JUAN SUKANG PAOMBONG 26G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHI12Y",
+    "sku": "CHI12Y",
+    "name": "CHIPPY SNACK CHILI & CHEESE 25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHI01Y",
+    "sku": "CHI01Y",
+    "name": "CHIPPY SNACK BARBEQUE 25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY39Y",
+    "sku": "JOY39Y",
+    "name": "JOY DISHWASHING LIQUID LEMON 18.5ML",
+    "category": "Household & Laundry Care",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MRC25Y",
+    "sku": "MRC25Y",
+    "name": "MR.CHIPS CHEESE 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 8.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ZON37Y",
+    "sku": "ZON37Y",
+    "name": "ZONROX BLEACH LEMON (GREEN) 500ML",
+    "category": "Household & Laundry Care",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ZON52Y",
+    "sku": "ZON52Y",
+    "name": "ZONROX BLEACH COLORSAFE (VIOLET) 225ML",
+    "category": "Household & Laundry Care",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN37Y",
+    "sku": "TAN37Y",
+    "name": "TANDUAY ICE TROPICOOL (BLUE FRESH) 330ML",
+    "category": "Alcoholic Beverages",
+    "price": 47.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN31Y",
+    "sku": "TAN31Y",
+    "name": "TANDUAY ICE RED PUNCH (ENERGY) 330ML",
+    "category": "Alcoholic Beverages",
+    "price": 47.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "STA01Y",
+    "sku": "STA01Y",
+    "name": "STAR MARGARINE REGULAR 100G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 39.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SON01Y",
+    "sku": "SON01Y",
+    "name": "SO NICE SOJU GREEN GRAPE 360ML",
+    "category": "Alcoholic Beverages",
+    "price": 79.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SMI03Y",
+    "sku": "SMI03Y",
+    "name": "SMIRNOFF MULE VODKA 330ML",
+    "category": "Alcoholic Beverages",
+    "price": 66.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "REX215Y",
+    "sku": "REX215Y",
+    "name": "REXONA DEO-LOTION PASSION 3ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "RAM02Y",
+    "sku": "RAM02Y",
+    "name": "RAM GREEN PEAS 225G",
+    "category": "Canned & Jarred Goods",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PUR106Y",
+    "sku": "PUR106Y",
+    "name": "PURITY COTTON 10G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PAP01Y",
+    "sku": "PAP01Y",
+    "name": "PAPA BANANA CATSUP 320G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 28.0,
+    "initialStock": 7,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PAP40Y",
+    "sku": "PAP40Y",
+    "name": "PAPA BANANA CATSUP BUDGET PACK 100G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 11.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OME01B",
+    "sku": "OME01B",
+    "name": "OMEGA PAIN KILLER 12/30ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 40.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MOU18",
+    "sku": "MOU18",
+    "name": "MOUNTAIN DEW 12/290ML",
+    "category": "Beverages & Juices",
+    "price": 21.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAM20Y",
+    "sku": "MAM20Y",
+    "name": "MAMA SITA'S OYSTER SAUCE SACHET 90G (3.17OZ)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOL03Y",
+    "sku": "JOL03Y",
+    "name": "JOLLY MUSHROOM PIECES & STEMS 284G",
+    "category": "Canned & Jarred Goods",
+    "price": 56.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOL22Y",
+    "sku": "JOL22Y",
+    "name": "JOLLY WHOLE CORN KERNEL 425G",
+    "category": "Canned & Jarred Goods",
+    "price": 47.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOH36B",
+    "sku": "JOH36B",
+    "name": "JOHNSON'S BABY POWDER BEDTIME 12/25G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 32.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JAM02Y",
+    "sku": "JAM02Y",
+    "name": "JAMAICA LIME 350ML",
+    "category": "Alcoholic Beverages",
+    "price": 64.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HER03B",
+    "sku": "HER03B",
+    "name": "HERBENCH DEO BODY SPRAY SO IN LOVE 6/50ML(4)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 92.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "GIN08Y",
+    "sku": "GIN08Y",
+    "name": "G.S.M. BLUE MOJITO 1L",
+    "category": "Alcoholic Beverages",
+    "price": 230.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "GEN27Y",
+    "sku": "GEN27Y",
+    "name": "GENERIC LAMPEIN LARGE 15'S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 10.0,
+    "initialStock": 15,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FUN01IY",
+    "sku": "FUN01IY",
+    "name": "FUNDADOR BRANDY LIGHT 1L-P",
+    "category": "Alcoholic Beverages",
+    "price": 457.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FUN18DY",
+    "sku": "FUN18DY",
+    "name": "FUNDADOR BRANDY DOUBLE LIGHT 1L-P",
+    "category": "Alcoholic Beverages",
+    "price": 463.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "EQ025AY",
+    "sku": "EQ025AY",
+    "name": "EQ DIAPER DRY S 20+1-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 10.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "EQ045AY",
+    "sku": "EQ045AY",
+    "name": "EQ DIAPER COLORS M 60+4'S-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 60,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "EMI02Y",
+    "sku": "EMI02Y",
+    "name": "EMI STANDARD MATCH 10/48'S",
+    "category": "Household & Laundry Care",
+    "price": 3.0,
+    "initialStock": 110,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "EFF15B",
+    "sku": "EFF15B",
+    "name": "EFFICASCENT OIL EXTRA STRENGTH 12/25ML(24)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 40.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DIN01Y",
+    "sku": "DIN01Y",
+    "name": "DING DONG MIXED NUTS 100G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 27.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEL106Y",
+    "sku": "DEL106Y",
+    "name": "DEL MONTE PINEAPPLE CHUNKS 227G",
+    "category": "Canned & Jarred Goods",
+    "price": 43.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DAT22Y",
+    "sku": "DAT22Y",
+    "name": "DATU PUTI OYSTERRIFIC OYSTER SAUCE 30G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 7.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CRE73Y",
+    "sku": "CRE73Y",
+    "name": "CREAMSILK CONDITIONER STANDOUT STRAIGHT (PINK) 13ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 14,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CRE83Y",
+    "sku": "CRE83Y",
+    "name": "CREAMSILK CONDITIONER HAIRFALL DEFENSE (GREEN) 13ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CRE20Y",
+    "sku": "CRE20Y",
+    "name": "CREAMSILK CONDITIONER DRY RESCUE (ORANGE) 11ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COL34AY",
+    "sku": "COL34AY",
+    "name": "COLGATE TOOTHBRUSH CLASSIC HANGMAT 5+1-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 15.0,
+    "initialStock": 18,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COC01Y",
+    "sku": "COC01Y",
+    "name": "COCO MAMA FRESH GATA 200ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 39.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO13Y",
+    "sku": "CLO13Y",
+    "name": "CLOUD 9 CLASSIC CHOCOLATE 36/7G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 3.0,
+    "initialStock": 108,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHE80Y",
+    "sku": "CHE80Y",
+    "name": "CHEEZ WHIZ PLAIN 24G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 14.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA126Y",
+    "sku": "CHA126Y",
+    "name": "CHARMEE PANTYLINER DRYNET JASMIN 8'S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 12.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA125A",
+    "sku": "CHA125A",
+    "name": "CHARMEE PANTYLINER GO-GIRL 36/20+2-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 20.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAS11B",
+    "sku": "CAS11B",
+    "name": "CASINO ALCOHOL 70% DUAL MOISTURE 6/150ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 42.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAR215Y",
+    "sku": "CAR215Y",
+    "name": "CARLO ROSSI RED WINE 750ML",
+    "category": "Alcoholic Beverages",
+    "price": 447.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAR47AY",
+    "sku": "CAR47AY",
+    "name": "CARESS ADULT DIAPER BASIC L 10+1S-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 28.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAL31Y",
+    "sku": "CAL31Y",
+    "name": "CAL CHEESE WAFER 20/8.5G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 3.0,
+    "initialStock": 60,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "C2C36",
+    "sku": "C2C36",
+    "name": "C2 GREEN TEA LEMON SOLO 24/230ML",
+    "category": "Beverages & Juices",
+    "price": 17.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "C2C27",
+    "sku": "C2C27",
+    "name": "C2 GREEN TEA APPLE SOLO 24/230ML",
+    "category": "Beverages & Juices",
+    "price": 17.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BEN18Y",
+    "sku": "BEN18Y",
+    "name": "BENG-BENG WAFER CHOCOLATE CARAMEL 10/22G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BEN10B",
+    "sku": "BEN10B",
+    "name": "BENCH BODY SPRAY EIGHT 6/75ML",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 112.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ARG13Y",
+    "sku": "ARG13Y",
+    "name": "ARGENTINA LIVER SPREAD EASY OPEN 85G",
+    "category": "Canned & Jarred Goods",
+    "price": 30.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ANG36Y",
+    "sku": "ANG36Y",
+    "name": "ANGEL KREMA CONDENSADA 410ML",
+    "category": "Coffee, Milk & Dairy",
+    "price": 68.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ANG12Y",
+    "sku": "ANG12Y",
+    "name": "ANGEL CREAMER ALL PURPOSE TETRA PACK 250ML",
+    "category": "Coffee, Milk & Dairy",
+    "price": 48.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALF12Y",
+    "sku": "ALF12Y",
+    "name": "ALFONSO I BRANDY LIGHT 1 LITER",
+    "category": "Alcoholic Beverages",
+    "price": 366.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALF09Y",
+    "sku": "ALF09Y",
+    "name": "ALFONSO I BRANDY LIGHT 50CL",
+    "category": "Alcoholic Beverages",
+    "price": 245.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "AJI11Y",
+    "sku": "AJI11Y",
+    "name": "AJINOMOTO UMAMI SEASONING BLUE 18/11G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 5.0,
+    "initialStock": 90,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "AJI51Y",
+    "sku": "AJI51Y",
+    "name": "AJI CRISPY FRY ORIGINAL 30G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 13.0,
+    "initialStock": 8,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE13AY",
+    "sku": "FRE13AY",
+    "name": "FRESH BATHROOM TISSUE 2-PLY 11+1'S-P",
+    "category": "Household & Laundry Care",
+    "price": 9.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BAY76Y",
+    "sku": "BAY76Y",
+    "name": "BAYGON MOSQUITO COIL JUMBO 10'S",
+    "category": "Household & Laundry Care",
+    "price": 3.0,
+    "initialStock": 70,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAR200Y",
+    "sku": "CAR200Y",
+    "name": "CAREFREE LINER BREATHABLE SCENTED 8'S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 4.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIS15Y",
+    "sku": "SIS15Y",
+    "name": "SISTERS NAPKIN NETSIDE NIGHT 8'S(+1-P)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 4.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA185Y",
+    "sku": "CHA185Y",
+    "name": "CHARMEE SANITARY NAPKIN ALL NIGHT LONG (BLACK) 10'S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA04Y",
+    "sku": "CHA04Y",
+    "name": "CHARMEE SANITARY NAPKIN ALL FLOW DRY NET W/WINGS (VIOLET) 8S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 4.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA103Y",
+    "sku": "CHA103Y",
+    "name": "CHARMEE MENSTRUAL PANTS M 2'S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 59.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO27Y",
+    "sku": "CLO27Y",
+    "name": "CLOSE-UP TOOTHPASTE COOL MINT 20G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 10.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COL18Y",
+    "sku": "COL18Y",
+    "name": "COLGATE TOOTHPASTE GREAT REGULAR FLAVOR 20G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 10.0,
+    "initialStock": 14,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COL16Y",
+    "sku": "COL16Y",
+    "name": "COLGATE TOOTHPASTE COOLING CRYSTALS WHITE BLAST OCEAN FRESH 18G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 12.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO354Y",
+    "sku": "CLO354Y",
+    "name": "CLOSE-UP TOOTHPASTE RED HOT 20G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 9.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUN165Y",
+    "sku": "SUN165Y",
+    "name": "SUNSILK SHAMPOO NATURALS SAKURA RASPBERRY RADIANCE (PINK) 11ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUN02Y",
+    "sku": "SUN02Y",
+    "name": "SUNSILK SHAMPOO STRONG & LONG (GREEN) 15ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUN04Y",
+    "sku": "SUN04Y",
+    "name": "SUNSILK SHAMPOO SMOOTH & MANAGEABLE (PINK) 15ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PAN26Y",
+    "sku": "PAN26Y",
+    "name": "PANTENE SHAMPOO HAIR FALL CONTROL (PINK) 15ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PAL31Y",
+    "sku": "PAL31Y",
+    "name": "PALMOLIVE SHAMPOO ULTRA SMOOTH (GREEN) 15ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 7.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KER06Y",
+    "sku": "KER06Y",
+    "name": "KERATINPLUS SHAMPOO DAILY NOURISHING SOFT AND SMOOTH (PINK) 22ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 6.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HEA31Y",
+    "sku": "HEA31Y",
+    "name": "HEAD & SHOULDERS SHAMPOO COOL MENTHOL (GREEN) 12ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DOV32Y",
+    "sku": "DOV32Y",
+    "name": "DOVE SHAMPOO STRAIGHT & SILKY (PINK) 13.5ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLE02Y",
+    "sku": "CLE02Y",
+    "name": "CLEAR SHAMPOO COOL SPORT (BLUE) 12ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLE03Y",
+    "sku": "CLE03Y",
+    "name": "CLEAR SHAMPOO COMPLETE SOFT CARE (WHITE PINK) 13ML",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 8.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TEN99Y",
+    "sku": "TEN99Y",
+    "name": "TENDER CARE SOAP CLASSIC 55G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 22.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL44Y",
+    "sku": "SIL44Y",
+    "name": "SILKA SOAP PAPAYA ORANGE 45G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 17.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SAF51Y",
+    "sku": "SAF51Y",
+    "name": "SAFEGUARD SOAP PURE WHITE 78G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 44.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SAF62Y",
+    "sku": "SAF62Y",
+    "name": "SAFEGUARD SOAP PURE WHITE 22G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 10.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PAL55DY",
+    "sku": "PAL55DY",
+    "name": "PALMOLIVE NATURALS SOAP ROSY BLOOM (PINK) 6+1/55G-P",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 18.0,
+    "initialStock": 18,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KOJ03Y",
+    "sku": "KOJ03Y",
+    "name": "KOJIESAN SOAP SKIN LIGHTENING 3/65G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 115.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOH41Y",
+    "sku": "JOH41Y",
+    "name": "JOHNSON'S BABY SOAP BLOSSOMS (PINK) 50G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 28.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DOV64Y",
+    "sku": "DOV64Y",
+    "name": "DOVE SOAP WHITE BEAUTY BAR 90G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 72.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DOV45Y",
+    "sku": "DOV45Y",
+    "name": "DOVE SOAP NIACINAMIDE + COLLAGEN SERUM BAR (PINK) 90G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 92.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIO07B",
+    "sku": "BIO07B",
+    "name": "BIODERM SOAP COOLNESS (BLUE) 6/60G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 21.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA160Y",
+    "sku": "CHA160Y",
+    "name": "CHAMPION DISHWASHING PASTE KALAMANSI FRESH 200G",
+    "category": "Household & Laundry Care",
+    "price": 27.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "AXI65Y",
+    "sku": "AXI65Y",
+    "name": "AXION DISHWASHING PASTE LEMON 190G",
+    "category": "Household & Laundry Care",
+    "price": 39.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUR07Y",
+    "sku": "SUR07Y",
+    "name": "SURF FABRIC CONDITIONER BLOSSOM FRESH (PINK) 25ML(28ML)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 7.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DOW17Y",
+    "sku": "DOW17Y",
+    "name": "DOWNY FABRIC CONDITIONER SUNRISE FRESH TRI-PID (BLUE) 69ML (75ML)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 19.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUR78Y",
+    "sku": "SUR78Y",
+    "name": "SURF LIQUID DETERGENT ROSE FRESH 64ML",
+    "category": "Household & Laundry Care",
+    "price": 9.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SUR167Y",
+    "sku": "SUR167Y",
+    "name": "SURF BAR WITH FABRIC CONDITIONER BLOSSOM FRESH (PINK) 360G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 36.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PRI84Y",
+    "sku": "PRI84Y",
+    "name": "PRIDE POWDER WITH FABRIC CONDITIONER SAKURA (PINK) 2KG",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 226.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PRI55Y",
+    "sku": "PRI55Y",
+    "name": "PRIDE POWDER WITH FABRIC CONDITIONER KOREAN STRAWBERRY BLOOM 40G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 5.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA194Y",
+    "sku": "CHA194Y",
+    "name": "CHAMPION POWDER ULTRA EVERYDAY 40G",
+    "category": "Household & Laundry Care",
+    "price": 6.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA70Y",
+    "sku": "CHA70Y",
+    "name": "CHAMPION POWDER FABRIC CONDITIONING+REFRESH 40G",
+    "category": "Household & Laundry Care",
+    "price": 7.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHA172Y",
+    "sku": "CHA172Y",
+    "name": "CHAMPION BAR NATURAL CITRUS FRESH (GREEN) 130G",
+    "category": "Household & Laundry Care",
+    "price": 14.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAL68Y",
+    "sku": "CAL68Y",
+    "name": "CALLA POWDER WITH FABRIC CONDITIONER BERRY BLOOMS 50G",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 9.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAL36Y",
+    "sku": "CAL36Y",
+    "name": "CALLA BAR WITH FABRIC CONDITIONER FLORAL FRESH (VIOLET) 370G(440G)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ARI20Y",
+    "sku": "ARI20Y",
+    "name": "ARIEL POWDER SUNRISE FRESH JUMBO (GREEN) 66G",
+    "category": "Household & Laundry Care",
+    "price": 17.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CAL15Y",
+    "sku": "CAL15Y",
+    "name": "CALUMET BAKING POWDER 50G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 20.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KNO39Y",
+    "sku": "KNO39Y",
+    "name": "KNORR MIX SINIGANG W/ GABI 11G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 9.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KNO86Y",
+    "sku": "KNO86Y",
+    "name": "KNORR MIX SINIGANG ORIGINAL 11G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 9.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "AJI05Y",
+    "sku": "AJI05Y",
+    "name": "AJI GINISA MIX 16/8G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 5.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE64Y",
+    "sku": "FRE64Y",
+    "name": "FRESCA TUNA FLAKES HOT & SPICY EOE 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE63Y",
+    "sku": "FRE63Y",
+    "name": "FRESCA TUNA FLAKES IN OIL EOE 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE62Y",
+    "sku": "FRE62Y",
+    "name": "FRESCA TUNA FLAKES CALDERETA EOE 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 29.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE61Y",
+    "sku": "FRE61Y",
+    "name": "FRESCA TUNA FLAKES AFRITADA EOE 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 29.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FRE60Y",
+    "sku": "FRE60Y",
+    "name": "FRESCA TUNA FLAKES ADOBO EOE 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 31.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL60Y",
+    "sku": "SIL60Y",
+    "name": "SILVER SWAN BLACK BEANS SALTED 100G",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 18.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "HUN12Y",
+    "sku": "HUN12Y",
+    "name": "HUNT'S PORK & BEANS 175G",
+    "category": "Canned & Jarred Goods",
+    "price": 27.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIN19Y",
+    "sku": "BIN19Y",
+    "name": "BINGO BEEF LOAF 150G",
+    "category": "Canned & Jarred Goods",
+    "price": 21.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIN17Y",
+    "sku": "BIN17Y",
+    "name": "BINGO CORNED BEEF 150G",
+    "category": "Canned & Jarred Goods",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC90Y",
+    "sku": "LUC90Y",
+    "name": "LUCKY 7 SARDINES IN TOMATO SAUCE 155G",
+    "category": "Canned & Jarred Goods",
+    "price": 22.0,
+    "initialStock": 16,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KIN04Y",
+    "sku": "KIN04Y",
+    "name": "KING CUP SARDINES IN TOMATO SAUCE CHILI EASY OPEN 155G",
+    "category": "Canned & Jarred Goods",
+    "price": 25.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KIN03DY",
+    "sku": "KIN03DY",
+    "name": "KING CUP SARDINES IN TOMATO SAUCE EASY OPEN 5/155G-P",
+    "category": "Canned & Jarred Goods",
+    "price": 24.0,
+    "initialStock": 15,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TEN30Y",
+    "sku": "TEN30Y",
+    "name": "TENTAY PATIS POUCH 150ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 10.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL20",
+    "sku": "SIL20",
+    "name": "SILVER SWAN SUKANG PUTI 24/350ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 19.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL75Y",
+    "sku": "SIL75Y",
+    "name": "SILVER SWAN SUKANG PUTI PACK 200ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 9.0,
+    "initialStock": 41,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL32",
+    "sku": "SIL32",
+    "name": "SILVER SWAN SUKANG PUTI 20/12/20ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 2.0,
+    "initialStock": 240,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SIL31",
+    "sku": "SIL31",
+    "name": "SILVER SWAN SOY SAUCE 240/20ML",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 3.0,
+    "initialStock": 240,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ZES04",
+    "sku": "ZES04",
+    "name": "ZEST-O JUICE APPLE 10/200ML",
+    "category": "Beverages & Juices",
+    "price": 10.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN06Y",
+    "sku": "TAN06Y",
+    "name": "TANG POWDERED JUICE PINEAPPLE 19G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 22.0,
+    "initialStock": 19,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN48Y",
+    "sku": "TAN48Y",
+    "name": "TANG POWDERED JUICE HONEY LEMON 19G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 24.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "TAN45Y",
+    "sku": "TAN45Y",
+    "name": "TANG POWDER JUICE CALAMANSI LITRO 19G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 22.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NES06Y",
+    "sku": "NES06Y",
+    "name": "NESTEA POWDERED APPLE LITRO 19G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 23.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NES35",
+    "sku": "NES35",
+    "name": "NESTEA JUICE ICED TEA APPLE 24/350ML",
+    "category": "Beverages & Juices",
+    "price": 28.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEL396D",
+    "sku": "DEL396D",
+    "name": "DEL MONTE FIT 'N RIGHT JUICE PINEAPPLE GCE 6/330ML",
+    "category": "Beverages & Juices",
+    "price": 33.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "STI06",
+    "sku": "STI06",
+    "name": "STING ENERGY DRINK STRAWBERRY 12/290ML",
+    "category": "Beverages & Juices",
+    "price": 20.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "VIT45",
+    "sku": "VIT45",
+    "name": "VITAMILK SOYMILK CHOCO SHAKE 24/300ML",
+    "category": "Beverages & Juices",
+    "price": 37.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIP08Y",
+    "sku": "NIP08Y",
+    "name": "NIPS MILK CHOCO TIES 14G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 3.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NES13Y",
+    "sku": "NES13Y",
+    "name": "NESTLE MILK CHUCKIE PACK 6/110ML",
+    "category": "Beverages & Juices",
+    "price": 100.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LIB02Y",
+    "sku": "LIB02Y",
+    "name": "LIBERTY CONDENSADA 374G (370G)",
+    "category": "Coffee, Milk & Dairy",
+    "price": 65.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DUT31Y",
+    "sku": "DUT31Y",
+    "name": "DUTCH MILL YOGHURT DRINK BLUEBERRY 4/180ML",
+    "category": "Beverages & Juices",
+    "price": 25.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DUT11Y",
+    "sku": "DUT11Y",
+    "name": "DUTCH MILL YOGHURT DRINK APPLE 4/180ML",
+    "category": "Beverages & Juices",
+    "price": 25.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COW04Y",
+    "sku": "COW04Y",
+    "name": "COW BELL CONDENSARAP 374G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 45.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIR04Y",
+    "sku": "BIR04Y",
+    "name": "BIRCH TREE MILK FORTIFIED 150G (135G)",
+    "category": "Coffee, Milk & Dairy",
+    "price": 47.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIR05JY",
+    "sku": "BIR05JY",
+    "name": "BIRCH TREE MILK FORTIFIED 10/33G-P",
+    "category": "Coffee, Milk & Dairy",
+    "price": 10.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BEA64DY",
+    "sku": "BEA64DY",
+    "name": "BEAR BRAND MILK CHOCOLATE 10/29G-P",
+    "category": "Coffee, Milk & Dairy",
+    "price": 11.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ANG33Y",
+    "sku": "ANG33Y",
+    "name": "ANGEL EVAPORADA LIQUID CREAMER 365ML (360ML)",
+    "category": "Coffee, Milk & Dairy",
+    "price": 34.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ANG45Y",
+    "sku": "ANG45Y",
+    "name": "ANGEL CONDENSADA 380G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 51.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALP106Y",
+    "sku": "ALP106Y",
+    "name": "ALPINE FULL CREAM EVAPORATED MILK 140ML",
+    "category": "Coffee, Milk & Dairy",
+    "price": 44.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALA113",
+    "sku": "ALA113",
+    "name": "ALASKA RTD FRUITTI YO! APPLE 48/80ML",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALA05Y",
+    "sku": "ALA05Y",
+    "name": "ALASKA EVAPORADA 140ML",
+    "category": "Coffee, Milk & Dairy",
+    "price": 22.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALA14Y",
+    "sku": "ALA14Y",
+    "name": "ALASKA CONDENSADA PLAIN 370G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 61.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ALA50Y",
+    "sku": "ALA50Y",
+    "name": "ALASKA CONDENSADA PLAIN 206G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 40.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NE010Y",
+    "sku": "NE010Y",
+    "name": "NESCAFE COFFEE CLASSIC 20G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 30.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KOP33",
+    "sku": "KOP33",
+    "name": "KOPIKO RTD ICED COFFEE LUCKY DAY 24/180ML",
+    "category": "Beverages & Juices",
+    "price": 29.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KOP26Y",
+    "sku": "KOP26Y",
+    "name": "KOPIKO COFFEE BROWN TWIN 40G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 15.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JIM08B",
+    "sku": "JIM08B",
+    "name": "JIMM'S COFFEE 7IN1 REGULAR 12/21G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 15.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "GRE62Y",
+    "sku": "GRE62Y",
+    "name": "GREAT TASTE COFFEE WHITE TWIN 40G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 14.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ROY21Y",
+    "sku": "ROY21Y",
+    "name": "ROYAL TRU-ORANGE REGULAR 1.5",
+    "category": "Beverages & Juices",
+    "price": 81.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ROY32",
+    "sku": "ROY32",
+    "name": "ROYAL TRU-ORANGE SWAKTO 12/190ML",
+    "category": "Beverages & Juices",
+    "price": 15.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SPR30",
+    "sku": "SPR30",
+    "name": "SPRITE REGULAR 12/1.5L",
+    "category": "Beverages & Juices",
+    "price": 79.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SPR11Y",
+    "sku": "SPR11Y",
+    "name": "SPRITE REGULAR 320ML",
+    "category": "Beverages & Juices",
+    "price": 42.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SPR13",
+    "sku": "SPR13",
+    "name": "SPRITE REGULAR SWAKTO 12/190ML",
+    "category": "Beverages & Juices",
+    "price": 15.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COK05",
+    "sku": "COK05",
+    "name": "COKE REGULAR 12/1.5L",
+    "category": "Beverages & Juices",
+    "price": 79.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COK16Y",
+    "sku": "COK16Y",
+    "name": "COKE REGULAR 320ML",
+    "category": "Beverages & Juices",
+    "price": 42.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COK03",
+    "sku": "COK03",
+    "name": "COKE REGULAR SWAKTO 12/190ML",
+    "category": "Beverages & Juices",
+    "price": 15.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NAT09",
+    "sku": "NAT09",
+    "name": "NATURE'S SPRING PURIFIED WATER 20/1L",
+    "category": "Beverages & Juices",
+    "price": 18.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NAT14",
+    "sku": "NAT14",
+    "name": "NATURE'S SPRING PURIFIED WATER 35/500ML",
+    "category": "Beverages & Juices",
+    "price": 11.0,
+    "initialStock": 35,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG81Y",
+    "sku": "MAG81Y",
+    "name": "MAGIC CREAMS PEANUT BUTTER 10/28G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG80Y",
+    "sku": "MAG80Y",
+    "name": "MAGIC CREAMS CONDENSADA 10/28G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG58Y",
+    "sku": "MAG58Y",
+    "name": "MAGIC CREAMS BUTTER 10/28G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHO22Y",
+    "sku": "CHO22Y",
+    "name": "CHOCO MUCHO COOKIE SANDWICH CHOCOLATE 10/33G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "BIN02GY",
+    "sku": "BIN02GY",
+    "name": "BINGO COOKIE DOUBLE CHOCOLATE 14+1/28G-P",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 42,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "XO003Y",
+    "sku": "XO003Y",
+    "name": "X.O. CANDY CARAMEL 50'S",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 1.0,
+    "initialStock": 165,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "XO001Y",
+    "sku": "XO001Y",
+    "name": "X.O. CANDY COFFEE 50'S",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 1.0,
+    "initialStock": 165,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MEN26Y",
+    "sku": "MEN26Y",
+    "name": "MENTOS CANDY MINT BAG 50'S",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 1.0,
+    "initialStock": 150,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "COL140Y",
+    "sku": "COL140Y",
+    "name": "COLUMBIA'S FRUTOS DOUBLICIOUS 50'S",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 1.0,
+    "initialStock": 150,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SWE03Y",
+    "sku": "SWE03Y",
+    "name": "SWEET CORN SNACK 60G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 20.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SNA22Y",
+    "sku": "SNA22Y",
+    "name": "SNACKU VEGETABLE SNACK 60G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 20.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "REG89Y",
+    "sku": "REG89Y",
+    "name": "REGENT TEMPURA 100G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 25.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PIA04Y",
+    "sku": "PIA04Y",
+    "name": "PIATTOS SOUR CREAM & ONION 85G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 39.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PIA05Y",
+    "sku": "PIA05Y",
+    "name": "PIATTOS SOUR CREAM & ONION 40G (45G)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 19.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS242Y",
+    "sku": "OIS242Y",
+    "name": "OISHI VEGGIE FLUTES POTATO SNACK SOUR CREAM & ONION FLAVOR 22G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS39Y",
+    "sku": "OIS39Y",
+    "name": "OISHI SPICY SEAFOOD CURLS 90G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 31.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS06Y",
+    "sku": "OIS06Y",
+    "name": "OISHI PRAWN CRACKER SPICY 60G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 20.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS03Y",
+    "sku": "OIS03Y",
+    "name": "OISHI PRAWN CRACKER SPICY 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS02Y",
+    "sku": "OIS02Y",
+    "name": "OISHI PRAWN CRACKER 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS237Y",
+    "sku": "OIS237Y",
+    "name": "OISHI POPCORN CARAMEL 120G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 46.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS103Y",
+    "sku": "OIS103Y",
+    "name": "OISHI PILLOWS CHOCO 38G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 11.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS240Y",
+    "sku": "OIS240Y",
+    "name": "OISHI ONION RINGS 75G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 31.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS121Y",
+    "sku": "OIS121Y",
+    "name": "OISHI ONION RINGS (G) 16G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS191Y",
+    "sku": "OIS191Y",
+    "name": "OISHI MARTY'S SALT & VINEGAR 26G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS142Y",
+    "sku": "OIS142Y",
+    "name": "OISHI FISHDA FISH KROPECK 22G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS83Y",
+    "sku": "OIS83Y",
+    "name": "OISHI CRISPY PATATA BAKED POTATO 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "OIS102Y",
+    "sku": "OIS102Y",
+    "name": "OISHI CRACKLINGS SALT & VINEGAR 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NOV03Y",
+    "sku": "NOV03Y",
+    "name": "NOVA COUNTRY CHEDDAR 38G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 19.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CHE88",
+    "sku": "CHE88",
+    "name": "CHEESE RING SNACK CHEESE 30/25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO51Y",
+    "sku": "CLO51Y",
+    "name": "CLOVER CHIPS BARBEQUE 85G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 41.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LAY13Y",
+    "sku": "LAY13Y",
+    "name": "LAY'S POTATO CHIPS CLASSIC 28.3G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 32.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO53Y",
+    "sku": "CLO53Y",
+    "name": "CLOVER CHIPS CHEESE 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "CLO49Y",
+    "sku": "CLO49Y",
+    "name": "CLOVER CHIPS BARBEQUE 24G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "YAA06",
+    "sku": "YAA06",
+    "name": "YAAHOO BISCUIT PEANUT BUTTER 20/12/10G(5G)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 240,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PRE25Y",
+    "sku": "PRE25Y",
+    "name": "PRETZELS CHOCOLATE MINI 28G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "POC05B",
+    "sku": "POC05B",
+    "name": "POCKY CHOCOLATE MINI PACK 10/20G(12)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 32.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS26Y",
+    "sku": "NIS26Y",
+    "name": "NISSIN EGGNOG COOKIES 10/18G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS21Y",
+    "sku": "NIS21Y",
+    "name": "NISSIN BREAD STIX 10/20G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 8.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS48Y",
+    "sku": "NIS48Y",
+    "name": "NISSIN BISCUIT BUTTER COCONUT 12/14G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 4.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KNO49Y",
+    "sku": "KNO49Y",
+    "name": "KNOTS MILKY 25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "KNO46Y",
+    "sku": "KNO46Y",
+    "name": "KNOTS CHOCO 25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FIB33Y",
+    "sku": "FIB33Y",
+    "name": "FIBISCO MARIE BISCUITS 10/25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 8.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FIB03Y",
+    "sku": "FIB03Y",
+    "name": "FIBISCO CHOCO MALLOWS 100G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 46.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "SKY27Y",
+    "sku": "SKY27Y",
+    "name": "SKY FLAKES REGULAR 24/25G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "REB14Y",
+    "sku": "REB14Y",
+    "name": "REBISCO BRAVO BISCUIT 10/30G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 8.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG173Y",
+    "sku": "MAG173Y",
+    "name": "MAGIC FLAKES ONION & CHIVES 10/28G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG101Y",
+    "sku": "MAG101Y",
+    "name": "MAGIC FLAKES CHEESE 10/28G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG94Y",
+    "sku": "MAG94Y",
+    "name": "MAGIC CHIPS SOUR CREAM 'N ONION 28G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "MAG251Y",
+    "sku": "MAG251Y",
+    "name": "MAGIC CHIPS CHEESE 28G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 9.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "REB28Y",
+    "sku": "REB28Y",
+    "name": "REBISCO CRACKERS HONEY BUTTER 10/32G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 8.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "FIT10Y",
+    "sku": "FIT10Y",
+    "name": "FITA CRACKERS SINGLES 10/30G",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 7.0,
+    "initialStock": 30,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC102Y",
+    "sku": "LUC102Y",
+    "name": "LUCKY ME! INSTANT PANCIT CANTON CHILIMANSI 120G",
+    "category": "Instant Noodles & Pasta",
+    "price": 22.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC86Y",
+    "sku": "LUC86Y",
+    "name": "LUCKY ME! INSTANT PANCIT CANTON KALAMANSI 60G",
+    "category": "Instant Noodles & Pasta",
+    "price": 14.0,
+    "initialStock": 15,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC79Y",
+    "sku": "LUC79Y",
+    "name": "LUCKY ME! INSTANT PANCIT CANTON CHILIMANSI 60G",
+    "category": "Instant Noodles & Pasta",
+    "price": 14.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS15Y",
+    "sku": "NIS15Y",
+    "name": "NISSIN MINI CUP NOODLES SEAFOOD SPICY 40G",
+    "category": "Instant Noodles & Pasta",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS37Y",
+    "sku": "NIS37Y",
+    "name": "NISSIN MINI CUP NOODLES SEAFOOD CREAMY 45G",
+    "category": "Instant Noodles & Pasta",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS113Y",
+    "sku": "NIS113Y",
+    "name": "NISSIN MINI CUP NOODLES CHICKEN SOTANGHON 30G",
+    "category": "Instant Noodles & Pasta",
+    "price": 28.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS61Y",
+    "sku": "NIS61Y",
+    "name": "NISSIN MINI CUP NOODLES CHICKEN 40G",
+    "category": "Instant Noodles & Pasta",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS85Y",
+    "sku": "NIS85Y",
+    "name": "NISSIN MINI CUP NOODLES BULALO 40G",
+    "category": "Instant Noodles & Pasta",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "NIS63Y",
+    "sku": "NIS63Y",
+    "name": "NISSIN MINI CUP NOODLES BATCHOY 40G",
+    "category": "Instant Noodles & Pasta",
+    "price": 26.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC22Y",
+    "sku": "LUC22Y",
+    "name": "LUCKY ME! INSTANT NOODLES ITNOK 50G",
+    "category": "Instant Noodles & Pasta",
+    "price": 12.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC02Y",
+    "sku": "LUC02Y",
+    "name": "LUCKY ME! INSTANT NOODLES CHICKEN 55G",
+    "category": "Instant Noodles & Pasta",
+    "price": 10.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "LUC01Y",
+    "sku": "LUC01Y",
+    "name": "LUCKY ME! INSTANT NOODLES BEEF 55G",
+    "category": "Instant Noodles & Pasta",
+    "price": 10.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "GOO36Y",
+    "sku": "GOO36Y",
+    "name": "GOOD LIFE VERMICELLI 1.59OZ. (45G)",
+    "category": "Instant Noodles & Pasta",
+    "price": 13.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-003",
+    "sku": "ADD-003",
+    "name": "MISUA (1 PACK)",
+    "category": "Instant Noodles & Pasta",
+    "price": 33.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-004",
+    "sku": "ADD-004",
+    "name": "ODONG (1 PACK)",
+    "category": "Instant Noodles & Pasta",
+    "price": 41.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-006",
+    "sku": "ADD-006",
+    "name": "QUICK CHOW (9 PACKS)",
+    "category": "Instant Noodles & Pasta",
+    "price": 9.0,
+    "initialStock": 9,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-007",
+    "sku": "ADD-007",
+    "name": "GREEN PEAS (3 PACKS)",
+    "category": "Canned & Jarred Goods",
+    "price": 14.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-010",
+    "sku": "ADD-010",
+    "name": "HARINA / FLOUR (3 X 1/2 KG)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 28.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-011",
+    "sku": "ADD-011",
+    "name": "ASIN / SALT (7 KILOS)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 12.0,
+    "initialStock": 7,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-014",
+    "sku": "ADD-014",
+    "name": "BLACK BEANS (1 CAN)",
+    "category": "Canned & Jarred Goods",
+    "price": 28.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-015",
+    "sku": "ADD-015",
+    "name": "FLOOR WAX #1 (1 PC)",
+    "category": "Household & Laundry Care",
+    "price": 114.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-016",
+    "sku": "ADD-016",
+    "name": "FLOOR WAX #2 (1 PC)",
+    "category": "Household & Laundry Care",
+    "price": 51.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-017",
+    "sku": "ADD-017",
+    "name": "SISTERS NAPKIN (1 PACK)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 27.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-018",
+    "sku": "ADD-018",
+    "name": "LAMPIN DIAPER (1 PACK)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 118.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-020",
+    "sku": "ADD-020",
+    "name": "TAWAS (2 PACKS)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 12.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-021",
+    "sku": "ADD-021",
+    "name": "CANDILA / CANDLES (1 PACK)",
+    "category": "Household & Laundry Care",
+    "price": 5.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-022",
+    "sku": "ADD-022",
+    "name": "CANDILA / CANDLES (20 PCS)",
+    "category": "Household & Laundry Care",
+    "price": 5.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-023",
+    "sku": "ADD-023",
+    "name": "CANDILA / CANDLES (10 PCS)",
+    "category": "Household & Laundry Care",
+    "price": 5.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-024",
+    "sku": "ADD-024",
+    "name": "FEMME TISSUE (4 ROLLS)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 13.0,
+    "initialStock": 4,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-028",
+    "sku": "ADD-028",
+    "name": "STEEL WOOL (2 PCS)",
+    "category": "Household & Laundry Care",
+    "price": 41.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-029",
+    "sku": "ADD-029",
+    "name": "SPONGE (3 PCS)",
+    "category": "Household & Laundry Care",
+    "price": 41.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-030",
+    "sku": "ADD-030",
+    "name": "DURABRITE (1 PC)",
+    "category": "Household & Laundry Care",
+    "price": 18.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-031",
+    "sku": "ADD-031",
+    "name": "KATOL (2 BOXES)",
+    "category": "Household & Laundry Care",
+    "price": 24.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-033",
+    "sku": "ADD-033",
+    "name": "FLORAL FOAM (1 PC)",
+    "category": "Household & Laundry Care",
+    "price": 115.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-034",
+    "sku": "ADD-034",
+    "name": "HILO / THREAD (2 PCS)",
+    "category": "Household & Laundry Care",
+    "price": 29.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-035",
+    "sku": "ADD-035",
+    "name": "CRISPY FRY (2 SACHETS)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 13.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-036",
+    "sku": "ADD-036",
+    "name": "TASTY BOY BREADING MIX (2 SACHETS)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 15.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-037",
+    "sku": "ADD-037",
+    "name": "MAMA SITA - ADOBO (1 PACK)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 39.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-038",
+    "sku": "ADD-038",
+    "name": "MAMA SITA - MENUDO (1 PACK)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 37.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-039",
+    "sku": "ADD-039",
+    "name": "MAMA SITA - CALDERETA MIX (1 PACK)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 39.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-040",
+    "sku": "ADD-040",
+    "name": "SINIGANG MIX (1 PACK)",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 39.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PEP-1L-12",
+    "sku": "PEP-1L-12",
+    "name": "PEPSI 1 LITER (12 BOTTLES / CASE)",
+    "category": "Beverages & Juices",
+    "price": 41.0,
+    "initialStock": 36,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "PEP-24B",
+    "sku": "PEP-24B",
+    "name": "PEPSI (24 BOTTLES / CASE)",
+    "category": "Beverages & Juices",
+    "price": 10.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-041",
+    "sku": "ADD-041",
+    "name": "CLVB 1.5L (2 BOTTLES)",
+    "category": "Alcoholic Beverages",
+    "price": 263.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-042",
+    "sku": "ADD-042",
+    "name": "THE BAR PINK GRAPEFRUIT 700ML (1 BOTTLE)",
+    "category": "Alcoholic Beverages",
+    "price": 145.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-043",
+    "sku": "ADD-043",
+    "name": "FACIAL TISSUE (9 PACKS)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 14.0,
+    "initialStock": 9,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "ADD-044",
+    "sku": "ADD-044",
+    "name": "WET WIPES (10 PACKS)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 14.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "413450",
+    "sku": "413450",
+    "name": "MILO ACTIV-GO WINNER 42X24G",
+    "category": "Coffee, Milk & Dairy",
+    "price": 11.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "161689",
+    "sku": "161689",
+    "name": "KERATINPLUS GOLD 11+1X24 (LINE 1)",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 7.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "551165",
+    "sku": "551165",
+    "name": "MEDIPLAST BNTM PLSTC STRIPS 100S",
+    "category": "Personal Care, Health & Hygiene",
+    "price": 2.0,
+    "initialStock": 100,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "10076",
+    "sku": "10076",
+    "name": "CS-EJV CHLORINE 12S PAD 6G",
+    "category": "Household & Laundry Care",
+    "price": 2.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "10036",
+    "sku": "10036",
+    "name": "CS-EJV ANIEL 12S PAD 6G",
+    "category": "Household & Laundry Care",
+    "price": 2.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "40803",
+    "sku": "40803",
+    "name": "3S PAMINTA PADS ASSTD 12S",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 1.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "807602",
+    "sku": "807602",
+    "name": "FROOTY RNBW JRX12",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 125,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "110535",
+    "sku": "110535",
+    "name": "SUPER STIX CHOCO JAR X12",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 56,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "331152",
+    "sku": "331152",
+    "name": "DINGDONG H&S 20SX70",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "010080",
+    "sku": "010080",
+    "name": "MUNCHER G.PEAS ORIGINAL 10GX20 (LINE 1)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 1.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "331640",
+    "sku": "331640",
+    "name": "DINGDONG SNACK MIX 20SX70",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "330100",
+    "sku": "330100",
+    "name": "DINGDONG 20SX70",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "330629",
+    "sku": "330629",
+    "name": "HAPPY BBQ 20SX98",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "011506",
+    "sku": "011506",
+    "name": "MUNCHER G. PEAS ORIG. 70GX100",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 15.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "012916",
+    "sku": "012916",
+    "name": "CB ORIG. SUPERGARLIC 70GX100",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 15.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "559250",
+    "sku": "559250",
+    "name": "TANDUAY WHT 375MLX24",
+    "category": "Alcoholic Beverages",
+    "price": 94.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "503154",
+    "sku": "503154",
+    "name": "TANDUAY 5YRS 750MLX12",
+    "category": "Alcoholic Beverages",
+    "price": 190.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "587154",
+    "sku": "587154",
+    "name": "TANDUAY LIGHT 750MLX12",
+    "category": "Alcoholic Beverages",
+    "price": 165.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "503253",
+    "sku": "503253",
+    "name": "TANDUAY 5YRS 375MLX24",
+    "category": "Alcoholic Beverages",
+    "price": 98.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "234502",
+    "sku": "234502",
+    "name": "CO COCONUT 1K",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 167.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "235511",
+    "sku": "235511",
+    "name": "CO PALM 1K",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 112.0,
+    "initialStock": 2,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "234211",
+    "sku": "234211",
+    "name": "BROWN SUGAR 1/2KL",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 37.0,
+    "initialStock": 5,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "234201",
+    "sku": "234201",
+    "name": "BROWN SUGAR 1/4KL",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 20.0,
+    "initialStock": 5,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "633583",
+    "sku": "633583",
+    "name": "TIWI JELLY FUN24SX20",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 2.0,
+    "initialStock": 48,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "429573",
+    "sku": "429573",
+    "name": "BUY8PCS NESCAFE ORIG TWINPCK",
+    "category": "Coffee, Milk & Dairy",
+    "price": 14.0,
+    "initialStock": 8,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "432496",
+    "sku": "432496",
+    "name": "NES CRMYWHITE TP20(10X40G)",
+    "category": "Coffee, Milk & Dairy",
+    "price": 14.0,
+    "initialStock": 10,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "030102",
+    "sku": "030102",
+    "name": "BIG FAMILY BHON500X20",
+    "category": "Instant Noodles & Pasta",
+    "price": 51.0,
+    "initialStock": 1,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "829302",
+    "sku": "829302",
+    "name": "SUN SQ SPECIAL BIHON 200GX60",
+    "category": "Instant Noodles & Pasta",
+    "price": 21.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "402279",
+    "sku": "402279",
+    "name": "LOLITS GINISANG ALAMANG H&S",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 27.0,
+    "initialStock": 3,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "419642",
+    "sku": "419642",
+    "name": "MAGGI MAGIC SARAP 8GX60",
+    "category": "Condiments, Sauces & Cooking",
+    "price": 6.0,
+    "initialStock": 32,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "388252",
+    "sku": "388252",
+    "name": "NESCAFE CLASSIC STICKS 1.9GX21",
+    "category": "Coffee, Milk & Dairy",
+    "price": 4.0,
+    "initialStock": 144,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-001",
+    "sku": "JOY-001",
+    "name": "JOYDAY MILKY CHOCOLATE (50 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 50,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-002",
+    "sku": "JOY-002",
+    "name": "JOYDAY CHOCO CRUNCH (40 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 15.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-003",
+    "sku": "JOY-003",
+    "name": "JOYDAY 2IN1 DARK CHOCO (8 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 130.0,
+    "initialStock": 8,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-004",
+    "sku": "JOY-004",
+    "name": "JOYDAY CHOCO LAVA (20 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 25.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-005",
+    "sku": "JOY-005",
+    "name": "JOYDAY CRUNCHY CHOCOLATE MALT (35 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 22.0,
+    "initialStock": 35,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-006",
+    "sku": "JOY-006",
+    "name": "JOYDAY MOCHI CHOCOLATE (40 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 15.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-007",
+    "sku": "JOY-007",
+    "name": "JOYDAY SUNDAE CHOCOLATE (24 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 25.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-008",
+    "sku": "JOY-008",
+    "name": "JOYDAY DOUBLE DELIGHT (20 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 25.0,
+    "initialStock": 20,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-009",
+    "sku": "JOY-009",
+    "name": "JOYDAY ES SUSU (50 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 50,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-010",
+    "sku": "JOY-010",
+    "name": "JOYDAY WATERMELON APPLE (50 PCS / BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 50,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "JOY-FREE",
+    "sku": "JOY-FREE",
+    "name": "JOYDAY CHOCO BERRY (FREE PROMO BOX)",
+    "category": "Snacks, Biscuits & Confectionery",
+    "price": 10.0,
+    "initialStock": 50,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "041812",
+    "sku": "041812",
+    "name": "MIGHTY MNTHL HP 20SX50",
+    "category": "Alcoholic Beverages",
+    "price": 11.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "044318",
+    "sku": "044318",
+    "name": "MARLBORO RED CRAFTED",
+    "category": "Alcoholic Beverages",
+    "price": 10.0,
+    "initialStock": 40,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEC7-001",
+    "sku": "DEC7-001",
+    "name": "LIGHTER (50 PCS)",
+    "category": "Alcoholic Beverages",
+    "price": 6.0,
+    "initialStock": 50,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEC7-002",
+    "sku": "DEC7-002",
+    "name": "DELUXE 3B (6 PCS)",
+    "category": "Alcoholic Beverages",
+    "price": 22.0,
+    "initialStock": 6,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEC7-003",
+    "sku": "DEC7-003",
+    "name": "SAN MIGUEL BEER GRANDE 1L (6 BOTTLES / CASE)",
+    "category": "Alcoholic Beverages",
+    "price": 130.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEC7-004",
+    "sku": "DEC7-004",
+    "name": "RED HORSE 1L (6 BOTTLES / CASE)",
+    "category": "Alcoholic Beverages",
+    "price": 138.0,
+    "initialStock": 12,
+    "restockStock": 0,
+    "outStock": 0
+  },
+  {
+    "id": "DEC7-005",
+    "sku": "DEC7-005",
+    "name": "SAN MIG LIGHT (24 BOTTLES / CASE)",
+    "category": "Alcoholic Beverages",
+    "price": 55.0,
+    "initialStock": 24,
+    "restockStock": 0,
+    "outStock": 0
+  }
+];
 
       const CATEGORIES = [
         { id: 'All Items', label: 'All Items', icon: '🏪' },
-        { id: 'Groceries & Rice', label: 'Groceries & Rice', icon: '🧺' },
-        { id: 'Drinks', label: 'Drinks', icon: '🥤' },
-        { id: 'Snacks', label: 'Snacks', icon: '🍿' },
-        { id: 'School Supplies', label: 'School Supplies', icon: '📚' },
-        { id: 'AgriVet & Pet', label: 'AgriVet & Pet', icon: '🐾' }
+        { id: 'Snacks, Biscuits & Confectionery', label: 'Snacks & Confectionery', icon: '🍿' },
+        { id: 'Beverages & Juices', label: 'Beverages & Juices', icon: '🥤' },
+        { id: 'Alcoholic Beverages', label: 'Alcoholic Beverages', icon: '🍻' },
+        { id: 'Coffee, Milk & Dairy', label: 'Coffee, Milk & Dairy', icon: '☕' },
+        { id: 'Condiments, Sauces & Cooking', label: 'Condiments & Cooking', icon: '🫗' },
+        { id: 'Canned & Jarred Goods', label: 'Canned & Jarred', icon: '🥫' },
+        { id: 'Instant Noodles & Pasta', label: 'Instant Noodles', icon: '🍜' },
+        { id: 'Personal Care, Health & Hygiene', label: 'Personal Care & Hygiene', icon: '🧴' },
+        { id: 'Household & Laundry Care', label: 'Household & Laundry', icon: '🧼' }
       ];
 
       // =======================================================================
       // 2. STORAGE KEYS & APPLICATION STATE
       // =======================================================================
       const STORAGE_KEYS = {
-        PRODUCTS: 'selda_diez_pos_v3',
-        SALES: 'selda_diez_sales_v3',
-        SHIFT: 'selda_diez_shift_v3',
-        LOGO: 'selda_diez_logo_v3'
+        PRODUCTS: 'selda_diez_pos_v4',
+        SALES: 'selda_diez_sales_v4',
+        SHIFT: 'selda_diez_shift_v4',
+        LOGO: 'selda_diez_logo_v4'
       };
 
       let products = [];
@@ -640,6 +3972,14 @@
       let activeCategory = 'All Items';
       let paymentMethod = 'Cash';
       let pendingConfirmCallback = null;
+
+      // Formula: INITIAL STOCK + RESTOCK - RUNNING OUT STOCK = RUNNING REMAINING STOCK
+      function calculateRemaining(item) {
+        const initial = Number(item.initialStock) || 0;
+        const restock = Number(item.restockStock) || 0;
+        const out = Number(item.outStock) || 0;
+        return initial + restock - out;
+      }
 
       // =======================================================================
       // 3. LIVE PHILIPPINE STANDARD TIME (ASIA/MANILA) CLOCK
@@ -689,7 +4029,7 @@
         const fileInput = document.getElementById('logo-file-input');
 
         try {
-          const savedLogo = localStorage.getItem(STORAGE_KEYS.LOGO);
+          const savedLogo = localStorage.getItem(STORAGE_KEYS.LOGO) || localStorage.getItem('selda_diez_logo_v3');
           if (savedLogo) {
             logoImg.src = savedLogo;
           }
@@ -725,15 +4065,33 @@
       }
 
       // =======================================================================
-      // 5. GUARANTEED SELF-HEALING PRODUCT CATALOG & STORAGE
+      // 5. GUARANTEED SELF-HEALING PRODUCT & SALES STORAGE
       // =======================================================================
       function cloneDefaults() {
         return DEFAULT_PRODUCTS.map(item => ({ ...item }));
       }
 
+      function normalizeProduct(item, i) {
+        const initStock = item.initialStock !== undefined
+          ? Math.max(0, parseInt(item.initialStock, 10) || 0)
+          : Math.max(0, parseInt(item.stock, 10) || 0);
+        const restock = Math.max(0, parseInt(item.restockStock, 10) || 0);
+        const out = Math.max(0, parseInt(item.outStock, 10) || 0);
+        return {
+          id: item.id || item.sku || ('P' + (i + 1)),
+          sku: item.sku || item.id || ('P' + (i + 1)),
+          name: String(item.name || 'Unnamed Product').toUpperCase(),
+          category: String(item.category || 'Snacks, Biscuits & Confectionery'),
+          price: Number(item.price) || 0,
+          initialStock: initStock,
+          restockStock: restock,
+          outStock: out
+        };
+      }
+
       function loadProducts() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+          const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS) || localStorage.getItem('selda_diez_pos_v3');
           if (!raw) {
             products = cloneDefaults();
             saveProducts();
@@ -745,14 +4103,8 @@
             saveProducts();
             return;
           }
-          products = parsed.map(item => ({
-            id: item.id || ('P' + Math.random().toString(36).slice(2, 7)),
-            name: String(item.name || 'Unnamed Product'),
-            category: String(item.category || 'Groceries & Rice'),
-            price: Number(item.price) || 0,
-            stock: Math.max(0, parseInt(item.stock, 10) || 0),
-            icon: item.icon || '🛒'
-          }));
+          products = parsed.map((item, i) => normalizeProduct(item, i));
+          saveProducts();
         } catch (e) {
           products = cloneDefaults();
           saveProducts();
@@ -769,7 +4121,7 @@
 
       function loadSalesLog() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEYS.SALES);
+          const raw = localStorage.getItem(STORAGE_KEYS.SALES) || localStorage.getItem('selda_diez_sales_v3');
           const parsed = raw ? JSON.parse(raw) : [];
           salesLog = Array.isArray(parsed) ? parsed : [];
         } catch (e) {
@@ -786,7 +4138,7 @@
       function loadShift() {
         const shiftEl = document.getElementById('shift-selector');
         try {
-          const saved = localStorage.getItem(STORAGE_KEYS.SHIFT);
+          const saved = localStorage.getItem(STORAGE_KEYS.SHIFT) || localStorage.getItem('selda_diez_shift_v3');
           if (saved) shiftEl.value = saved;
         } catch (e) {}
 
@@ -803,7 +4155,13 @@
       // =======================================================================
       function renderCategoryTabs() {
         const container = document.getElementById('category-tabs');
-        container.innerHTML = CATEGORIES.map(cat => {
+        const extraCats = [...new Set(products.map(p => p.category))]
+          .filter(c => !CATEGORIES.some(base => base.id === c))
+          .map(c => ({ id: c, label: c, icon: '🛒' }));
+
+        const allCats = [...CATEGORIES, ...extraCats];
+
+        container.innerHTML = allCats.map(cat => {
           const count = cat.id === 'All Items'
             ? products.length
             : products.filter(p => p.category === cat.id).length;
@@ -845,9 +4203,25 @@
 
         return products.filter(p => {
           const matchesCat = activeCategory === 'All Items' || p.category === activeCategory;
-          const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+          const matchesQuery = !query ||
+            p.name.toLowerCase().includes(query) ||
+            p.category.toLowerCase().includes(query) ||
+            String(p.sku || '').toLowerCase().includes(query);
           return matchesCat && matchesQuery;
         });
+      }
+
+      function getCategoryEmoji(cat) {
+        if (cat.includes('Snacks')) return '🍿';
+        if (cat.includes('Beverages & Juices')) return '🥤';
+        if (cat.includes('Alcoholic')) return '🍻';
+        if (cat.includes('Coffee, Milk & Dairy')) return '☕';
+        if (cat.includes('Condiments')) return '🫗';
+        if (cat.includes('Canned')) return '🥫';
+        if (cat.includes('Noodles')) return '🍜';
+        if (cat.includes('Personal Care')) return '🧴';
+        if (cat.includes('Household')) return '🧼';
+        return '🛒';
       }
 
       function renderProducts() {
@@ -858,17 +4232,18 @@
           grid.innerHTML = `
             <div class="col-span-full text-center py-14 px-4 text-slate-400">
               <p class="font-bold text-base text-slate-200">No matching products found.</p>
-              <p class="text-xs mt-1">Click <span class="text-[#34D399] font-bold">+ Custom / Open Price</span> above or open <span class="text-[#38BDF8] font-bold">Products &amp; Stock</span> to restore default items.</p>
+              <p class="text-xs mt-1">Click <span class="text-[#34D399] font-bold">+ Custom / Open Price</span> above or open <span class="text-[#38BDF8] font-bold">Products &amp; Stock</span> to view/manage items.</p>
             </div>
           `;
           return;
         }
 
         grid.innerHTML = filtered.map(prod => {
+          const remStock = calculateRemaining(prod);
           const inCartQty = cart.filter(c => c.id === prod.id).reduce((sum, c) => sum + c.qty, 0);
-          const remainingStock = Math.max(0, prod.stock - inCartQty);
-          const isOut = remainingStock <= 0;
-          const isLow = remainingStock > 0 && remainingStock <= 15;
+          const availableStock = Math.max(0, remStock - inCartQty);
+          const isOut = availableStock <= 0;
+          const isLow = availableStock > 0 && availableStock <= 5;
 
           const badgeClass = isOut
             ? 'bg-rose-500/15 text-rose-400 border-rose-500/35'
@@ -887,13 +4262,13 @@
             >
               <div>
                 <div class="flex items-start justify-between gap-1.5 mb-2">
-                  <span class="text-xl leading-none">${prod.icon || '🛒'}</span>
+                  <span class="text-xl leading-none">${getCategoryEmoji(prod.category)}</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border tabular-nums ${badgeClass}">
-                    ${isOut ? 'Out of Stock' : `Stock: ${remainingStock}`}
+                    ${isOut ? 'Out of Stock' : `Left: ${availableStock}`}
                   </span>
                 </div>
-                <div class="text-[10px] font-bold text-[#7DD3FC]/80 uppercase tracking-wider mb-0.5">
-                  ${escapeHTML(prod.category)}
+                <div class="text-[10px] font-bold text-[#7DD3FC]/80 uppercase tracking-wider mb-0.5 truncate">
+                  ${escapeHTML(prod.sku || '')} &bull; ${escapeHTML(prod.category)}
                 </div>
                 <div class="font-bold text-slate-100 text-xs sm:text-sm leading-snug line-clamp-2 group-hover:text-white">
                   ${escapeHTML(prod.name)}
@@ -924,11 +4299,12 @@
         const prod = products.find(p => p.id === productId);
         if (!prod) return;
 
+        const maxStock = calculateRemaining(prod);
         const existing = cart.find(item => item.id === productId);
         const currentQty = existing ? existing.qty : 0;
 
-        if (currentQty + 1 > prod.stock) {
-          showToast(`Only ${prod.stock} in stock for ${prod.name}`, 'error');
+        if (currentQty + 1 > maxStock) {
+          showToast(`Only ${maxStock} remaining in stock for ${prod.name}`, 'error');
           return;
         }
 
@@ -954,8 +4330,9 @@
 
         if (delta > 0 && !item.isCustom) {
           const prod = products.find(p => p.id === item.id);
-          if (prod && item.qty + delta > prod.stock) {
-            showToast(`Max available stock (${prod.stock}) reached`, 'error');
+          const maxStock = prod ? calculateRemaining(prod) : 0;
+          if (prod && item.qty + delta > maxStock) {
+            showToast(`Max remaining stock (${maxStock}) reached`, 'error');
             return;
           }
         }
@@ -1079,12 +4456,12 @@
           return;
         }
 
-        // Deduct stock from catalog
+        // Increase Running Out Stocks so Remaining = Initial + Restock - Running Out
         cart.forEach(cartItem => {
           if (!cartItem.isCustom) {
             const prod = products.find(p => p.id === cartItem.id);
             if (prod) {
-              prod.stock = Math.max(0, prod.stock - cartItem.qty);
+              prod.outStock = (Number(prod.outStock) || 0) + cartItem.qty;
             }
           }
         });
@@ -1154,50 +4531,146 @@
       }
 
       // =======================================================================
-      // 8. PRODUCTS & STOCK MANAGER MODAL
+      // 8. PRODUCTS & STOCK MANAGER MODAL (SEARCH, RESTOCK & FORMULA)
       // =======================================================================
+      function populateStockManagerCategories() {
+        const select = document.getElementById('stock-manager-category');
+        const current = select.value || 'ALL';
+        const cats = [...new Set(products.map(p => p.category))].sort();
+        select.innerHTML = `<option value="ALL">All Categories</option>` +
+          cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        if ([...select.options].some(o => o.value === current)) {
+          select.value = current;
+        }
+      }
+
       function renderInventoryTable() {
+        populateStockManagerCategories();
+
+        const searchEl = document.getElementById('stock-manager-search');
+        const clearBtn = document.getElementById('clear-stock-search-btn');
+        const query = searchEl.value.trim().toLowerCase();
+        const catFilter = document.getElementById('stock-manager-category').value;
+        const lowOnly = document.getElementById('stock-low-only').checked;
+
+        clearBtn.classList.toggle('hidden', query.length === 0);
+
+        const filtered = products.filter(prod => {
+          const rem = calculateRemaining(prod);
+          const matchText = !query ||
+            prod.name.toLowerCase().includes(query) ||
+            prod.category.toLowerCase().includes(query) ||
+            String(prod.sku || '').toLowerCase().includes(query);
+          const matchCat = catFilter === 'ALL' || prod.category === catFilter;
+          const matchLow = !lowOnly || rem <= 5;
+          return matchText && matchCat && matchLow;
+        });
+
+        document.getElementById('stock-filter-count').textContent = `${filtered.length} of ${products.length} items`;
+
         const tbody = document.getElementById('inventory-table-body');
-        tbody.innerHTML = products.map((prod, idx) => `
-          <tr class="hover:bg-[#131926] transition">
-            <td class="p-2.5 font-semibold text-slate-100">${escapeHTML(prod.name)}</td>
-            <td class="p-2.5 text-xs font-medium text-[#7DD3FC]">${escapeHTML(prod.category)}</td>
-            <td class="p-2.5">
-              <input type="number" step="0.01" min="0" data-idx="${idx}" data-field="price" value="${Number(prod.price).toFixed(2)}" class="inv-edit-input w-24 px-2 py-1 rounded-lg border border-slate-700 bg-[#07090E] font-bold text-[#34D399] tabular-nums focus:outline-none focus:border-[#10B981]" />
-            </td>
-            <td class="p-2.5">
-              <input type="number" min="0" data-idx="${idx}" data-field="stock" value="${prod.stock}" class="inv-edit-input w-20 px-2 py-1 rounded-lg border font-bold bg-[#07090E] tabular-nums focus:outline-none ${prod.stock <= 15 ? 'text-amber-300 border-amber-500/50' : 'text-slate-100 border-slate-700'}" />
-            </td>
-            <td class="p-2.5 text-right">
-              <button type="button" data-idx="${idx}" class="inv-delete-btn text-xs font-semibold text-rose-400 hover:bg-rose-500/15 px-2.5 py-1 rounded-lg transition">Delete</button>
-            </td>
-          </tr>
-        `).join('');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No items match your search or filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(prod => {
+          const remaining = calculateRemaining(prod);
+          const isLow = remaining <= 5;
+          const restockVal = Number(prod.restockStock) || 0;
+          const outVal = Number(prod.outStock) || 0;
+
+          return `
+            <tr class="hover:bg-[#131926] transition">
+              <td class="p-2.5">
+                <div class="text-[10px] font-mono text-[#7DD3FC]">${escapeHTML(prod.sku || prod.id)}</div>
+                <div class="font-bold text-slate-100 uppercase">${escapeHTML(prod.name)}</div>
+              </td>
+              <td class="p-2.5 text-xs font-medium text-[#7DD3FC]">${escapeHTML(prod.category)}</td>
+              <td class="p-2.5">
+                <input type="number" step="0.01" min="0" data-id="${escapeHTML(prod.id)}" data-field="price" value="${Number(prod.price).toFixed(2)}" class="inv-edit-input w-24 px-2 py-1 rounded-lg border border-slate-700 bg-[#07090E] font-bold text-[#34D399] tabular-nums focus:outline-none focus:border-[#10B981]" />
+              </td>
+              <td class="p-2.5">
+                <input type="number" min="0" data-id="${escapeHTML(prod.id)}" data-field="initialStock" value="${prod.initialStock}" class="inv-edit-input w-20 px-2 py-1 rounded-lg border border-[#38BDF8]/40 bg-[#07090E] font-bold text-[#7DD3FC] tabular-nums focus:outline-none focus:border-[#38BDF8]" />
+              </td>
+              <td class="p-2.5">
+                <div class="flex flex-col gap-1">
+                  <input type="number" min="0" data-id="${escapeHTML(prod.id)}" data-field="restockStock" value="${restockVal}" title="Total Restock" class="inv-edit-input w-20 px-2 py-1 rounded-lg border border-[#10B981]/50 bg-[#10B981]/5 font-bold text-[#34D399] tabular-nums focus:outline-none focus:border-[#10B981]" />
+                  <div class="flex items-center gap-1">
+                    <input type="number" min="1" id="restock-inc-${escapeHTML(prod.id)}" placeholder="+Add" class="w-14 px-1.5 py-0.5 rounded bg-[#050811] border border-dashed border-[#10B981]/60 text-[#34D399] text-xs font-bold text-center focus:outline-none" />
+                    <button type="button" data-id="${escapeHTML(prod.id)}" class="inv-restock-add-btn px-2 py-0.5 rounded bg-[#10B981]/20 hover:bg-[#10B981] text-[#34D399] hover:text-slate-950 border border-[#10B981]/50 text-xs font-extrabold transition">+</button>
+                  </div>
+                </div>
+              </td>
+              <td class="p-2.5">
+                <input type="number" min="0" data-id="${escapeHTML(prod.id)}" data-field="outStock" value="${outVal}" class="inv-edit-input w-20 px-2 py-1 rounded-lg border border-rose-500/40 bg-rose-500/5 font-bold text-rose-300 tabular-nums focus:outline-none focus:border-rose-400" />
+              </td>
+              <td class="p-2.5">
+                <span class="inline-block min-w-[3.2rem] text-center px-2.5 py-1 rounded-lg border font-black tabular-nums ${
+                  isLow
+                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/50'
+                    : 'bg-amber-400/10 text-amber-300 border-amber-400/40'
+                }">${remaining}</span>
+              </td>
+              <td class="p-2.5 text-right">
+                <button type="button" data-id="${escapeHTML(prod.id)}" class="inv-delete-btn text-xs font-semibold text-rose-400 hover:bg-rose-500/15 px-2.5 py-1 rounded-lg transition">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
         tbody.querySelectorAll('.inv-edit-input').forEach(input => {
           input.addEventListener('change', () => {
-            const idx = parseInt(input.dataset.idx, 10);
+            const id = input.dataset.id;
             const field = input.dataset.field;
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
             const num = parseFloat(input.value);
             if (isNaN(num) || num < 0) return;
-            products[idx][field] = field === 'stock' ? Math.floor(num) : num;
+            prod[field] = field === 'price' ? num : Math.floor(num);
             saveProducts();
+            renderInventoryTable();
             renderCategoryTabs();
             renderProducts();
-            showToast('Inventory updated!', 'success');
+            showToast('Stock & formula updated!', 'success');
+          });
+        });
+
+        tbody.querySelectorAll('.inv-restock-add-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const incInput = document.getElementById(`restock-inc-${id}`);
+            const addQty = parseInt(incInput.value, 10);
+            if (isNaN(addQty) || addQty <= 0) {
+              showToast('Enter a positive restock quantity first.', 'error');
+              incInput.focus();
+              return;
+            }
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            prod.restockStock = (Number(prod.restockStock) || 0) + addQty;
+            saveProducts();
+            renderInventoryTable();
+            renderCategoryTabs();
+            renderProducts();
+            showToast(`Added +${addQty} restock to ${prod.name}`, 'success');
           });
         });
 
         tbody.querySelectorAll('.inv-delete-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const idx = parseInt(btn.dataset.idx, 10);
+            const id = btn.dataset.id;
+            const idx = products.findIndex(p => p.id === id);
+            if (idx === -1) return;
             const name = products[idx].name;
             openConfirmDialog('Delete Product', `Remove "${name}" from your catalog?`, () => {
               products.splice(idx, 1);
+              cart = cart.filter(c => c.id !== id);
               saveProducts();
               renderInventoryTable();
               renderCategoryTabs();
               renderProducts();
+              updateCartUI();
               showToast(`Removed "${name}"`, 'info');
             });
           });
@@ -1247,7 +4720,8 @@
       }
 
       function downloadCSV(filename, headers, rows) {
-        const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const csvContent = '﻿' + [headers.join(','), ...rows.map(r => r.join(','))].join('
+');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -1304,14 +4778,13 @@
       // 11. EVENT LISTENERS WIRING
       // =======================================================================
       function bindUIEvents() {
-        // Search & Custom Item Drawer
         const searchInput = document.getElementById('product-search');
         searchInput.addEventListener('input', renderProducts);
         searchInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            const filtered = getFilteredProducts();
-            if (filtered.length > 0 && filtered[0].stock > 0) {
+            const filtered = getFilteredProducts().filter(p => calculateRemaining(p) > 0);
+            if (filtered.length > 0) {
               addToCart(filtered[0].id);
               searchInput.value = '';
               renderProducts();
@@ -1360,7 +4833,6 @@
           showToast(`Added custom item: ${name}`, 'success');
         });
 
-        // Cart & Payment Controls
         document.getElementById('btn-clear-cart').addEventListener('click', clearCart);
         document.getElementById('discount-input').addEventListener('input', updateCheckoutTotals);
         document.getElementById('cash-tendered').addEventListener('input', updateCheckoutTotals);
@@ -1384,13 +4856,11 @@
 
         document.getElementById('complete-sale-btn').addEventListener('click', completeSale);
 
-        // Receipt Modal
         const closeReceipt = () => document.getElementById('receipt-modal').classList.add('hidden');
         document.getElementById('btn-close-receipt-x').addEventListener('click', closeReceipt);
         document.getElementById('btn-new-sale').addEventListener('click', closeReceipt);
         document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
 
-        // Products & Stock Modal
         const invModal = document.getElementById('inventory-modal');
         document.getElementById('btn-open-inventory').addEventListener('click', () => {
           renderInventoryTable();
@@ -1404,28 +4874,31 @@
         document.getElementById('btn-close-inventory-x').addEventListener('click', closeInv);
         document.getElementById('btn-close-inventory-done').addEventListener('click', closeInv);
 
+        document.getElementById('stock-manager-search').addEventListener('input', renderInventoryTable);
+        document.getElementById('stock-manager-category').addEventListener('change', renderInventoryTable);
+        document.getElementById('stock-low-only').addEventListener('change', renderInventoryTable);
+        document.getElementById('clear-stock-search-btn').addEventListener('click', () => {
+          document.getElementById('stock-manager-search').value = '';
+          renderInventoryTable();
+        });
+
         document.getElementById('add-product-form').addEventListener('submit', (e) => {
           e.preventDefault();
-          const name = document.getElementById('new-prod-name').value.trim();
+          const name = document.getElementById('new-prod-name').value.trim().toUpperCase();
           const category = document.getElementById('new-prod-cat').value;
           const price = parseFloat(document.getElementById('new-prod-price').value);
-          const stock = parseInt(document.getElementById('new-prod-stock').value, 10);
-
-          const icons = {
-            'Groceries & Rice': '🧺',
-            'Drinks': '🥤',
-            'Snacks': '🍿',
-            'School Supplies': '📚',
-            'AgriVet & Pet': '🐾'
-          };
+          const initStock = Math.max(0, parseInt(document.getElementById('new-prod-stock').value, 10) || 0);
+          const newId = 'P' + Date.now();
 
           products.unshift({
-            id: 'P' + Date.now(),
+            id: newId,
+            sku: newId,
             name,
             category,
             price,
-            stock: Math.max(0, stock || 0),
-            icon: icons[category] || '🛒'
+            initialStock: initStock,
+            restockStock: 0,
+            outStock: 0
           });
 
           saveProducts();
@@ -1439,19 +4912,18 @@
         document.getElementById('btn-reset-default-stock').addEventListener('click', () => {
           openConfirmDialog(
             'Reset Default Stock & Catalog',
-            'Restore all 29 Banguis-Diez Farm and Garden / Minimart default items and stock quantities?',
+            'Restore all 335 items and stock counts from your catalog/stock files?',
             () => {
               products = cloneDefaults();
               saveProducts();
               renderInventoryTable();
               renderCategoryTabs();
               renderProducts();
-              showToast('Default catalog & stock restored!', 'success');
+              showToast('All 335 default items & stock restored!', 'success');
             }
           );
         });
 
-        // Sales & CSV Export Modal
         const reportModal = document.getElementById('report-modal');
         document.getElementById('btn-open-report').addEventListener('click', openReportModal);
         const closeReport = () => reportModal.classList.add('hidden');
@@ -1482,13 +4954,16 @@
         });
 
         document.getElementById('btn-export-stock-csv').addEventListener('click', () => {
-          const headers = ['Product ID', 'Product Name', 'Category', 'Unit Price (PHP)', 'Current Stock'];
+          const headers = ['SKU Code', 'Product Name', 'Category', 'Price (PHP)', 'Initial Stock', 'Restock (Additional)', 'Running Out Stocks', 'Running Remaining Stocks'];
           const rows = products.map(p => [
-            p.id,
+            `"${String(p.sku || p.id).replace(/"/g, '""')}"`,
             `"${p.name.replace(/"/g, '""')}"`,
             `"${p.category}"`,
             Number(p.price).toFixed(2),
-            p.stock
+            p.initialStock,
+            p.restockStock,
+            p.outStock,
+            calculateRemaining(p)
           ]);
           const dateStr = new Date().toISOString().slice(0, 10);
           downloadCSV(`Banguis_Diez_Selda_Minimart_Inventory_${dateStr}.csv`, headers, rows);
@@ -1509,7 +4984,6 @@
           );
         });
 
-        // Confirm Dialog
         document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmDialog);
         document.getElementById('confirm-yes-btn').addEventListener('click', () => {
           if (pendingConfirmCallback) pendingConfirmCallback();
