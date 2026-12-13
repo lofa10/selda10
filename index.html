@@ -670,6 +670,7 @@
       <div class="modal-body">
         <div class="stock-toolbar">
           <input type="text" id="stockSearchInput" placeholder="Filter stock list by item name or category..." oninput="renderStockTable()" />
+          <button type="button" class="btn btn-primary" onclick="openAddItemFromStockManager()">+ Add New Item</button>
           <div class="formula-banner">
             Formula: Initial Stock + Restock − Running Out Stock = Running Remaining Stock
           </div>
@@ -790,6 +791,7 @@
         <div id="salesLogContent" style="max-height:48vh;overflow-y:auto;"></div>
       </div>
       <div class="modal-footer">
+        <button class="btn btn-danger" onclick="clearAllSalesReports()">Clear All Reports</button>
         <button class="btn btn-cyan" onclick="exportInventoryCSV()">Export Inventory CSV</button>
         <button class="btn btn-primary" onclick="exportSalesCSV()">Export Sales CSV (Cash &amp; GCash)</button>
         <button class="btn" onclick="closeModal('salesModal')">Close</button>
@@ -4233,6 +4235,26 @@
         });
       });
       downloadCSV(csv, 'Selda_DIEZ_Shift_Sales_' + new Date().toISOString().slice(0, 10) + '.csv');
+    }
+
+    function openAddItemFromStockManager() {
+      openAddModal();
+    }
+
+    function clearAllSalesReports() {
+      if (salesHistory.length === 0) {
+        alert('There are already no sales reports to clear.');
+        return;
+      }
+      const nextSeq = String(receiptCounter + 1).padStart(4, '0');
+      if (!confirm(`Clear all existing sales reports? Receipt numbering will NOT reset to zero and will continue after #${String(receiptCounter).padStart(4, '0')} (next will be -${nextSeq}).`)) {
+        return;
+      }
+      salesHistory = [];
+      localStorage.setItem('selda_pos_sales_v2', JSON.stringify(salesHistory));
+      updateSalesBadge();
+      renderProducts();
+      openSalesModal();
     }
 
     function downloadCSV(csvContent, filename) {
