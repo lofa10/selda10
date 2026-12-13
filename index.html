@@ -4253,6 +4253,8 @@
                 <th>Method</th>
                 <th>Item Description</th>
                 <th style="text-align:right;">Qty</th>
+                <th style="text-align:right;">Unit Price</th>
+                <th style="text-align:right;">Item Amount</th>
                 <th style="text-align:right;">Discount</th>
                 <th style="text-align:right;">Tx Total</th>
                 <th style="text-align:center;">Action</th>
@@ -4272,6 +4274,8 @@
                     ${idx === 0 && tx.voided ? `<div style="color:var(--accent-danger);margin-top:2px;">Voided: ${tx.voidReason || 'Cashier Void'} (${tx.voidedAt || ''})</div>` : ''}
                   </td>
                   <td style="text-align:right;font-family:var(--font-mono);font-weight:700;color:var(--accent-cyan);">${item.qty}</td>
+                  <td style="text-align:right;font-family:var(--font-mono);color:var(--text-muted);">${formatPeso(item.price)}</td>
+                  <td style="text-align:right;font-family:var(--font-mono);font-weight:700;color:${tx.voided ? 'var(--accent-danger)' : 'var(--text-main)'};${tx.voided ? 'text-decoration:line-through;' : ''}">${formatPeso(item.price * item.qty)}</td>
                   <td style="text-align:right;font-family:var(--font-mono);color:var(--accent-warn);">${idx === 0 ? formatPeso(tx.discount || 0) : ''}</td>
                   <td style="text-align:right;color:${tx.voided ? 'var(--accent-danger)' : 'var(--accent-green)'};font-weight:700;font-family:var(--font-mono);${tx.voided ? 'text-decoration:line-through;' : ''}">${idx === 0 ? formatPeso(tx.total) : ''}</td>
                   <td style="text-align:center;">
@@ -4294,8 +4298,8 @@
     function exportSalesCSV() {
       if (salesHistory.length === 0) return;
       // Columns A-Q:
-      // A:Transaction_ID, B:Status, C:Shift, D:Timestamp, E:Payment_Method, F:Cash_Sales, G:GCash_Sales, H:Other_Digital_Sales, I:Discount, J:Total_Amount, K:Tendered, L:Change, M:Item_Description, N:Quantity, O:Unit_Price, P:Item_Subtotal, Q:Void_Reason
-      let csv = 'Transaction_ID,Status,Shift,Timestamp,Payment_Method,Cash_Sales,GCash_Sales,Other_Digital_Sales,Discount,Total_Amount,Tendered,Change,Item_Description,Quantity,Unit_Price,Item_Subtotal,Void_Reason\n';
+      // A:Transaction_ID, B:Status, C:Shift, D:Timestamp, E:Payment_Method, F:Cash_Sales, G:GCash_Sales, H:Other_Digital_Sales, I:Discount, J:Total_Amount, K:Tendered, L:Change, M:Item_Description, N:Quantity, O:Unit_Price, P:Amount_Per_Item, Q:Void_Reason
+      let csv = 'Transaction_ID,Status,Shift,Timestamp,Payment_Method,Cash_Sales,GCash_Sales,Other_Digital_Sales,Discount,Total_Amount,Tendered,Change,Item_Description,Quantity,Unit_Price,Amount_Per_Item,Void_Reason\n';
       salesHistory.forEach(tx => {
         const status = tx.voided ? 'VOIDED' : 'VALID';
         const reason = (tx.voidReason || '').replace(/"/g, '""');
@@ -4308,8 +4312,8 @@
           const tenderedAmt = idx === 0 ? tx.tendered : 0;
           const changeAmt = idx === 0 ? tx.change : 0;
           const itemName = item.name.replace(/"/g, '""');
-          const itemSub = item.price * item.qty;
-          csv += `${tx.id},${status},"${tx.shift || activeShift}","${tx.timestamp}",${tx.method},${cashAmt},${gcashAmt},${otherAmt},${discountAmt},${totalAmt},${tenderedAmt},${changeAmt},"${itemName}",${item.qty},${item.price},${itemSub},"${reason}"\n`;
+          const itemAmount = item.price * item.qty;
+          csv += `${tx.id},${status},"${tx.shift || activeShift}","${tx.timestamp}",${tx.method},${cashAmt},${gcashAmt},${otherAmt},${discountAmt},${totalAmt},${tenderedAmt},${changeAmt},"${itemName}",${item.qty},${item.price},${itemAmount},"${reason}"\n`;
         });
       });
       downloadCSV(csv, 'Selda_DIEZ_Shift_Sales_' + new Date().toISOString().slice(0, 10) + '.csv');
