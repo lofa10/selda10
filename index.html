@@ -522,6 +522,9 @@
     }
     .kpi-card span { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px; }
     .kpi-card strong { font-family: var(--font-mono); font-size: 17px; color: var(--accent-green); }
+    .void-row { opacity: 0.55; background: rgba(255, 82, 82, 0.06); }
+    .void-badge { background: rgba(255, 82, 82, 0.18); color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.4px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; }
 
     /* Receipt */
     .receipt-paper {
@@ -698,6 +701,7 @@
         <div class="receipt-paper" id="receiptPrintArea"></div>
       </div>
       <div class="modal-footer">
+        <button class="btn btn-danger" id="voidLatestReceiptBtn" onclick="voidLatestReceipt()">Void Receipt</button>
         <button class="btn" onclick="closeModal('receiptModal')">New Order</button>
         <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
       </div>
@@ -3587,6 +3591,24 @@
     let stockMap = JSON.parse(localStorage.getItem('selda_pos_stock_map') || '{}');
     let salesHistory = JSON.parse(localStorage.getItem('selda_pos_sales_v2') || '[]');
     let activeShift = localStorage.getItem('selda_pos_active_shift') || '8AM-8PM (Day Shift)';
+    let receiptCounter = parseInt(localStorage.getItem('selda_pos_receipt_seq') || '0', 10) || 0;
+
+    // Ensure receiptCounter never falls below existing transaction count
+    if (salesHistory.length > receiptCounter) {
+      receiptCounter = salesHistory.length;
+      localStorage.setItem('selda_pos_receipt_seq', String(receiptCounter));
+    }
+
+    function generateNextReceiptNo() {
+      receiptCounter += 1;
+      localStorage.setItem('selda_pos_receipt_seq', String(receiptCounter));
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const yy = String(now.getFullYear()).slice(-2);
+      const seq = String(receiptCounter).padStart(4, '0');
+      return `${mm}${dd}${yy}-${seq}`;
+    }
 
     // Initialize or self-heal product catalog
     function buildCatalog() {
@@ -3621,10 +3643,10 @@
       updateSalesBadge();
     }
 
-    // Calculate Running Out Stock from completed transactions in active shift (or total active cycle)
+    // Calculate Running Out Stock from active, non-voided transactions
     function getRunningOutQty(productId) {
       return salesHistory.reduce((totalOut, tx) => {
-        if (tx.archived) return totalOut;
+        if (tx.archived || tx.voided) return totalOut;
         const found = tx.items.find(i => i.id === productId);
         return totalOut + (found ? found.qty : 0);
       }, 0);
@@ -3884,7 +3906,7 @@
       }
 
       const change = tendered - total;
-      const txId = 'OR-' + Date.now().toString().slice(-6);
+      const txId = generateNextReceiptNo();
       const timestamp = new Date().toLocaleString('en-PH');
 
       const saleRecord = {
@@ -3896,6 +3918,7 @@
         tendered,
         change,
         archived: false,
+        voided: false,
         items: cart.map(i => ({ id: i.id, name: i.name, category: i.category, price: i.price, qty: i.qty }))
       };
 
@@ -4048,14 +4071,49 @@
       closeModal('addItemModal');
     }
 
-    // Sales Reports
+    // Sales Reports & Void Functions
     function updateSalesBadge() {
-      document.getElementById('salesCountBadge').textContent = salesHistory.length;
+      const validCount = salesHistory.filter(tx => !tx.voided).length;
+      document.getElementById('salesCountBadge').textContent = validCount;
+    }
+
+    function voidReceipt(txId) {
+      const tx = salesHistory.find(t => t.id === txId);
+      if (!tx || tx.voided) return;
+      const reason = prompt(`Void Receipt #${tx.id} (${formatPeso(tx.total)})?\nEnter reason for voiding (or leave blank for "Cashier Void"):`, 'Cashier Void');
+      if (reason === null) return;
+
+      tx.voided = true;
+      tx.voidReason = reason.trim() || 'Cashier Void';
+      tx.voidedAt = new Date().toLocaleString('en-PH');
+      localStorage.setItem('selda_pos_sales_v2', JSON.stringify(salesHistory));
+
+      updateSalesBadge();
+      renderProducts();
+      if (document.getElementById('salesModal').classList.contains('open')) {
+        openSalesModal();
+      }
+    }
+
+    function voidLatestReceipt() {
+      if (salesHistory.length === 0) return;
+      const latest = salesHistory[0];
+      if (latest.voided) {
+        alert(`Receipt #${latest.id} is already voided.`);
+        return;
+      }
+      voidReceipt(latest.id);
+      if (latest.voided) {
+        closeModal('receiptModal');
+        alert(`Receipt #${latest.id} has been VOIDED and stock quantities have been restored.`);
+      }
     }
 
     function openSalesModal() {
-      let totalGross = 0, cashTotal = 0, gcashTotal = 0, otherTotal = 0;
+      let totalGross = 0, cashTotal = 0, gcashTotal = 0, otherTotal = 0, validCount = 0;
       salesHistory.forEach(tx => {
+        if (tx.voided) return;
+        validCount += 1;
         totalGross += tx.total;
         if (tx.method === 'CASH') cashTotal += tx.total;
         else if (tx.method === 'GCASH') gcashTotal += tx.total;
@@ -4066,7 +4124,7 @@
       document.getElementById('kpiCashSales').textContent = formatPeso(cashTotal);
       document.getElementById('kpiGcashSales').textContent = formatPeso(gcashTotal);
       document.getElementById('kpiOtherSales').textContent = formatPeso(otherTotal);
-      document.getElementById('kpiTxCount').textContent = salesHistory.length;
+      document.getElementById('kpiTxCount').textContent = validCount;
 
       const container = document.getElementById('salesLogContent');
       if (salesHistory.length === 0) {
@@ -4082,17 +4140,29 @@
                 <th>Method</th>
                 <th>Items Sold</th>
                 <th style="text-align:right;">Total</th>
+                <th style="text-align:center;">Action</th>
               </tr>
             </thead>
             <tbody>
               ${salesHistory.map(tx => `
-                <tr>
-                  <td><strong>${tx.id}</strong></td>
+                <tr class="${tx.voided ? 'void-row' : ''}">
+                  <td>
+                    <strong style="${tx.voided ? 'text-decoration:line-through;color:var(--accent-danger);' : ''}">${tx.id}</strong>
+                  </td>
                   <td style="color:var(--accent-cyan);font-size:11px;">${tx.shift || '8AM-8PM (Day Shift)'}</td>
                   <td>${tx.timestamp}</td>
                   <td>${tx.method}</td>
-                  <td style="font-size:11px;color:var(--text-muted);">${tx.items.map(i => i.qty + 'x ' + i.name).join(', ')}</td>
-                  <td style="text-align:right;color:var(--accent-green);font-weight:700;font-family:var(--font-mono);">${formatPeso(tx.total)}</td>
+                  <td style="font-size:11px;color:var(--text-muted);">
+                    ${tx.items.map(i => i.qty + 'x ' + i.name).join(', ')}
+                    ${tx.voided ? `<div style="color:var(--accent-danger);margin-top:2px;">Voided: ${tx.voidReason || 'Cashier Void'} (${tx.voidedAt || ''})</div>` : ''}
+                  </td>
+                  <td style="text-align:right;color:${tx.voided ? 'var(--accent-danger)' : 'var(--accent-green)'};font-weight:700;font-family:var(--font-mono);${tx.voided ? 'text-decoration:line-through;' : ''}">${formatPeso(tx.total)}</td>
+                  <td style="text-align:center;">
+                    ${tx.voided
+                      ? `<span class="void-badge">VOIDED</span>`
+                      : `<button class="btn btn-danger btn-xs" onclick="voidReceipt('${tx.id}')">Void</button>`
+                    }
+                  </td>
                 </tr>
               `).join('')}
             </tbody>
@@ -4104,13 +4174,16 @@
 
     function exportSalesCSV() {
       if (salesHistory.length === 0) return;
-      let csv = 'Transaction_ID,Shift,Timestamp,Payment_Method,Cash_Sales,GCash_Sales,Other_Digital_Sales,Total_Amount,Tendered,Change,Items_Summary\n';
+      let csv = 'Transaction_ID,Status,Shift,Timestamp,Payment_Method,Cash_Sales,GCash_Sales,Other_Digital_Sales,Total_Amount,Tendered,Change,Void_Reason,Items_Summary\n';
       salesHistory.forEach(tx => {
-        const cashAmt = tx.method === 'CASH' ? tx.total : 0;
-        const gcashAmt = tx.method === 'GCASH' ? tx.total : 0;
-        const otherAmt = (tx.method !== 'CASH' && tx.method !== 'GCASH') ? tx.total : 0;
+        const status = tx.voided ? 'VOIDED' : 'VALID';
+        const cashAmt = (!tx.voided && tx.method === 'CASH') ? tx.total : 0;
+        const gcashAmt = (!tx.voided && tx.method === 'GCASH') ? tx.total : 0;
+        const otherAmt = (!tx.voided && tx.method !== 'CASH' && tx.method !== 'GCASH') ? tx.total : 0;
+        const totalAmt = tx.voided ? 0 : tx.total;
+        const reason = (tx.voidReason || '').replace(/"/g, '""');
         const summary = tx.items.map(i => `${i.qty}x ${i.name}`).join(' | ').replace(/"/g, '""');
-        csv += `${tx.id},"${tx.shift || activeShift}","${tx.timestamp}",${tx.method},${cashAmt},${gcashAmt},${otherAmt},${tx.total},${tx.tendered},${tx.change},"${summary}"\n`;
+        csv += `${tx.id},${status},"${tx.shift || activeShift}","${tx.timestamp}",${tx.method},${cashAmt},${gcashAmt},${otherAmt},${totalAmt},${tx.tendered},${tx.change},"${reason}","${summary}"\n`;
       });
       downloadCSV(csv, 'Selda_DIEZ_Shift_Sales_' + new Date().toISOString().slice(0, 10) + '.csv');
     }
