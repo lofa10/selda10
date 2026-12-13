@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selda Diez 24 Hours Minimart — POS & Stock Manager</title>
+  <style>
+    :root {
+      --bg-body: #060a12;
+      --bg-panel: #0b111e;
+      --bg-card: #0e1626;
+      --bg-input: #080d17;
+      --border-subtle: #1e293b;
+      --border-input: #263348;
+      --neon-green: #10b981;
+      --neon-green-hover: #34d399;
+      --cyan-accent: #38bdf8;
+      --amber-accent: #fbbf24;
+      --red-accent: #f43f5e;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.4px;
+    }
+
+    .brand span {
+      color: var(--neon-green);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-stock-mgr {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--cyan-accent);
+      color: var(--cyan-accent);
+    }
+
+    .btn-stock-mgr:hover {
+      background: var(--cyan-accent);
+      color: #041524;
+    }
+
+    .btn-sales-log {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--amber-accent);
+    }
+
+    .btn-sales-log:hover {
+      background: var(--amber-accent);
+      color: #1f1600;
+    }
+
+    /* Main POS Layout */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 20px;
+      padding: 20px 24px;
+      flex: 1;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Catalog Section */
+    .catalog-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pos-search-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 10px 14px 10px 36px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+    }
+
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .cat-pill:hover,
+    .cat-pill.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+
+    .product-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+
+    .product-card:hover {
+      border-color: var(--neon-green);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .product-card.out-of-stock {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .product-card.out-of-stock:hover {
+      transform: none;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .card-cat {
+      font-size: 0.72rem;
+      color: var(--cyan-accent);
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(30, 41, 59, 0.7);
+    }
+
+    .card-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .card-stock {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan-accent);
+    }
+
+    .card-stock.low {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber-accent);
+    }
+
+    .card-stock.zero {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+
+    /* Checkout Cart Panel */
+    .cart-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 104px);
+      position: sticky;
+      top: 84px;
+      overflow: hidden;
+    }
+
+    .cart-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cyan-accent);
+      letter-spacing: 0.4px;
+    }
+
+    .btn-clear-cart {
+      background: none;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-clear-cart:hover {
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cart-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 20px;
+    }
+
+    .cart-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cart-item-unit {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-input);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .cart-item-sub {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--neon-green);
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .cart-footer {
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: #090e1a;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-row.total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding-top: 4px;
+    }
+
+    .summary-row.total span:last-child {
+      color: var(--neon-green);
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-input,
+    .pay-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .pay-input:focus,
+    .pay-select:focus {
+      border-color: var(--cyan-accent);
+    }
+
+    .btn-checkout {
+      width: 100%;
+      background: var(--neon-green);
+      color: #032215;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.15s;
+    }
+
+    .btn-checkout:hover {
+      background: var(--neon-green-hover);
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-container {
+      width: 100%;
+      max-width: 1260px;
+      max-height: 92vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 20px 26px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      color: var(--neon-green);
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .modal-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .close-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Add Item Bar inside Modal */
+    .add-item-bar {
+      padding: 0 26px 14px;
+      display: grid;
+      grid-template-columns: 2.3fr 1.6fr 1fr 0.9fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-field,
+    .select-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .input-field:focus,
+    .select-field:focus {
+      border-color: var(--neon-green);
+    }
+
+    .btn-add-item {
+      background: var(--neon-green);
+      color: #032215;
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-add-item:hover {
+      background: var(--neon-green-hover);
+    }
+
+    /* Search & Filter Bar inside Modal */
+    .search-filter-bar {
+      margin: 0 26px 14px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+
+    #stockSearchInput {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 9px;
+      color: var(--text-primary);
+      padding: 8px 32px 8px 34px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    #stockSearchInput:focus {
+      border-color: var(--cyan-accent);
+    }
+
+    #clearSearchBtn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    #stockCategoryFilter {
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 9px;
+      color: var(--text-primary);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .low-stock-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .result-badge {
+      font-size: 0.78rem;
+      color: var(--cyan-accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Stock Manager Table */
+    .table-wrapper {
+      margin: 0 26px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: #090e1a;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #0d1525;
+      color: var(--cyan-accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 2;
+      line-height: 1.3;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tbody td {
+      padding: 10px;
+      vertical-align: middle;
+      font-size: 0.85rem;
+    }
+
+    .col-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      min-width: 200px;
+    }
+
+    .col-category {
+      color: var(--cyan-accent);
+      font-size: 0.8rem;
+      min-width: 140px;
+    }
+
+    .num-box {
+      width: 72px;
+      padding: 6px 8px;
+      background: var(--bg-input);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .box-price {
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--neon-green);
+      width: 80px;
+    }
+
+    .box-initial {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--cyan-accent);
+    }
+
+    .box-restock {
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: var(--neon-green);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .box-out {
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .box-remaining {
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--amber-accent);
+      background: rgba(251, 191, 36, 0.05);
+    }
+
+    .box-remaining.low-stock {
+      border-color: var(--red-accent);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+    }
+
+    .restock-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .restock-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-add-input {
+      width: 48px;
+      padding: 4px;
+      background: #050811;
+      border: 1px dashed rgba(16, 185, 129, 0.55);
+      border-radius: 6px;
+      color: var(--neon-green);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .btn-quick-add {
+      padding: 4px 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--neon-green);
+      border-radius: 6px;
+      color: var(--neon-green);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-quick-add:hover {
+      background: var(--neon-green);
+      color: #032215;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-delete:hover {
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .modal-footer {
+      padding: 16px 26px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-reset {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan-accent);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-done {
+      background: var(--neon-green);
+      color: #032215;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sales History Modal */
+    .sales-list {
+      padding: 0 26px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sale-record {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #064e3b;
+      border: 1px solid var(--neon-green);
+      color: #ecfdf5;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-panel {
+        position: static;
+        height: auto;
+      }
+      .add-item-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-add-item {
+        grid-column: span 2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">24/7 POS</span>
+      <h1>SELDA DIEZ <span>24 HOURS MINIMART</span></h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sales-log" onclick="openSalesModal()">📊 Sales Log (<span id="salesCountTop">0</span>)</button>
+      <button class="btn btn-stock-mgr" onclick="openStockModal()">📦 Products &amp; Stock Manager</button>
+    </div>
+  </header>
+
+  <!-- MAIN POS INTERFACE -->
+  <main class="pos-layout">
+    <!-- Left: Product Search, Categories & Grid -->
+    <section class="catalog-panel">
+      <div class="pos-search-bar">
+        <div class="search-box">
+          <input
+            type="text"
+            id="posSearchInput"
+            placeholder="Search items to sell (e.g., Chippy, Cobra, Gatorade)..."
+            oninput="renderPosCatalog()"
+          />
+        </div>
+      </div>
+
+      <div class="category-pills" id="posCategoryPills"></div>
+
+      <div class="product-grid" id="posProductGrid"></div>
+    </section>
+
+    <!-- Right: Customer Checkout Cart -->
+    <aside class="cart-panel">
+      <div class="cart-header">
+        <h2>CURRENT ORDER</h2>
+        <button class="btn-clear-cart" onclick="clearCart()">Clear</button>
+      </div>
+
+      <div class="cart-items" id="cartItemsContainer">
+        <div class="cart-empty">Tap any product on the left to add it to the order.</div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="summary-row">
+          <span>Items Count</span>
+          <span id="cartItemCount">0</span>
+        </div>
+        <div class="summary-row total">
+          <span>TOTAL DUE</span>
+          <span id="cartTotalDisplay">₱0.00</span>
+        </div>
+
+        <div class="payment-grid">
+          <select id="paymentMethod" class="pay-select">
+            <option value="Cash">💵 Cash</option>
+            <option value="GCash">📱 GCash</option>
+            <option value="Maya">📱 Maya</option>
+            <option value="BDO Pay / Transfer">🏦 BDO Pay</option>
+          </select>
+          <input
+            type="number"
+            id="cashTendered"
+            class="pay-input"
+            placeholder="Amount Paid (₱)"
+            step="0.01"
+            min="0"
+            oninput="updateChangeDisplay()"
+          />
+        </div>
+
+        <div class="summary-row">
+          <span>Change</span>
+          <strong id="changeDisplay" style="color: var(--cyan-accent);">₱0.00</strong>
+        </div>
+
+        <button class="btn-checkout" onclick="completeSale()">✔ COMPLETE SALE &amp; DEDUCT STOCK</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- PRODUCTS & STOCK MANAGER MODAL -->
+  <div class="modal-backdrop" id="stockManagerModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">PRODUCTS &amp; STOCK MANAGER</div>
+          <div class="modal-subtitle">Formula: INITIAL STOCK + RESTOCK - RUNNING OUT STOCK = RUNNING REMAINING STOCK. Changes save automatically.</div>
+        </div>
+        <button class="close-btn" onclick="closeStockModal()">✕</button>
+      </div>
+
+      <!-- Add Item Row -->
+      <div class="add-item-bar">
+        <input type="text" id="newItemName" class="input-field" placeholder="Product Name (e.g. Sinandomeng Rice 1kg)" />
+        <select id="newItemCategory" class="select-field">
+          <option value="Snacks, Biscuits & Confectionery">Snacks, Biscuits &amp; Confectionery</option>
+          <option value="Beverages & Juices">Beverages &amp; Juices</option>
+          <option value="Alcoholic Beverages">Alcoholic Beverages</option>
+          <option value="Rice & Grains">Rice &amp; Grains</option>
+          <option value="Canned Goods & Condiments">Canned Goods &amp; Condiments</option>
+          <option value="Dairy & Coffee">Dairy &amp; Coffee</option>
+          <option value="Personal Care & Household">Personal Care &amp; Household</option>
+          <option value="Pet & Agrivet Supplies">Pet &amp; Agrivet Supplies</option>
+        </select>
+        <input type="number" id="newItemPrice" class="input-field" placeholder="Price (₱)" step="0.01" min="0" />
+        <input type="number" id="newItemStock" class="input-field" placeholder="Initial Stock" min="0" />
+        <button class="btn-add-item" onclick="addNewProduct()">+ ADD ITEM</button>
+      </div>
+
+      <!-- Search Engine & Filter Bar -->
+      <div class="search-filter-bar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="stockSearchInput"
+            placeholder="Search product name or keyword..."
+            oninput="filterStockTable()"
+          />
+          <button type="button" id="clearSearchBtn" onclick="clearStockSearch()">✕</button>
+        </div>
+
+        <select id="stockCategoryFilter" onchange="filterStockTable()">
+          <option value="ALL">All Categories</option>
+          <option value="Snacks, Biscuits & Confectionery">Snacks, Biscuits &amp; Confectionery</option>
+          <option value="Beverages & Juices">Beverages &amp; Juices</option>
+          <option value="Alcoholic Beverages">Alcoholic Beverages</option>
+          <option value="Rice & Grains">Rice &amp; Grains</option>
+          <option value="Canned Goods & Condiments">Canned Goods &amp; Condiments</option>
+          <option value="Dairy & Coffee">Dairy &amp; Coffee</option>
+          <option value="Personal Care & Household">Personal Care &amp; Household</option>
+          <option value="Pet & Agrivet Supplies">Pet &amp; Agrivet Supplies</option>
+        </select>
+
+        <label class="low-stock-label">
+          <input type="checkbox" id="lowStockOnly" onchange="filterStockTable()" />
+          <span>Low Stock Only (&le; 5)</span>
+        </label>
+
+        <span class="result-badge" id="resultCountBadge">0 items</span>
+      </div>
+
+      <!-- Stock Manager Table -->
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>PRODUCT NAME</th>
+              <th>CATEGORY</th>
+              <th>PRICE (₱)</th>
+              <th>INITIAL<br>STOCK</th>
+              <th>RESTOCK<br>(ADDITIONAL)</th>
+              <th>RUNNING<br>OUT STOCKS</th>
+              <th>RUNNING<br>REMAINING<br>STOCKS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-reset" onclick="resetDefaultCatalog()">Reset Default Stock &amp; Restore Default Catalog</button>
+        <button class="btn-done" onclick="closeStockModal(true)">DONE &amp; SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES LOG MODAL -->
+  <div class="modal-backdrop" id="salesLogModal">
+    <div class="modal-container" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">COMPLETED SALES LOG</div>
+          <div class="modal-subtitle">Total Recorded Sales: <strong id="totalSalesRevenue" style="color: var(--neon-green);">₱0.00</strong></div>
+        </div>
+        <button class="close-btn" onclick="closeSalesModal()">✕</button>
+      </div>
+      <div class="sales-list" id="salesListContainer"></div>
+      <div class="modal-footer">
+        <button class="btn-reset" onclick="clearSalesLog()">Clear Sales Log</button>
+        <button class="btn-done" onclick="closeSalesModal()">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved!</div>
+
+  <script>
+    const STORAGE_KEY = "selda_minimart_inventory_v1";
+    const SALES_KEY = "selda_minimart_sales_v1";
+
+    const DEFAULT_CATALOG = [
+      { id: "p1", name: "CHIPPY SNACK CHILI & CHEESE 108G", category: "Snacks, Biscuits & Confectionery", price: 30.00, initialStock: 6, restockStock: 0, outStock: 0 },
+      { id: "p2", name: "CHIPPY SNACK BARBEQUE 108G", category: "Snacks, Biscuits & Confectionery", price: 30.00, initialStock: 6, restockStock: 0, outStock: 0 },
+      { id: "p3", name: "MANG JUAN KROPEK SWEET CHILI HIPON 18/80G", category: "Snacks, Biscuits & Confectionery", price: 29.00, initialStock: 18, restockStock: 0, outStock: 0 },
+      { id: "p4", name: "GATORADE BLUE BOLT 12/237ML", category: "Beverages & Juices", price: 25.00, initialStock: 12, restockStock: 0, outStock: 0 },
+      { id: "p5", name: "COBRA ASTIG ENERGY DRINK CITRUS 12/290ML", category: "Beverages & Juices", price: 22.00, initialStock: 12, restockStock: 0, outStock: 0 },
+      { id: "p6", name: "COBRA ASTIG ENERGY DRINK ORIGINAL 12/290ML", category: "Beverages & Juices", price: 22.00, initialStock: 12, restockStock: 0, outStock: 0 },
+      { id: "p7", name: "EXTRA JOSS MAXX ENERGY DRINK MIXED FRUIT 12/237ML", category: "Beverages & Juices", price: 17.00, initialStock: 12, restockStock: 0, outStock: 0 }
+    ];
+
+    let products = loadProducts();
+    let salesLog = loadSales();
+    let cart = [];
+    let activePosCategory = "ALL";
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("minimart_pos_inventory_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return structuredClone(DEFAULT_CATALOG);
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function loadSales() {
+      try {
+        const raw = localStorage.getItem(SALES_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveSales() {
+      localStorage.setItem(SALES_KEY, JSON.stringify(salesLog));
+    }
+
+    // Core Formula: INITIAL STOCK + RESTOCK - RUNNING OUT STOCK = RUNNING REMAINING STOCK
+    function calculateRemaining(item) {
+      const initial = Number(item.initialStock) || 0;
+      const restock = Number(item.restockStock) || 0;
+      const out = Number(item.outStock) || 0;
+      return initial + restock - out;
+    }
+
+    /* ================= POS FRONTEND ================= */
+    function renderCategoryPills() {
+      const container = document.getElementById("posCategoryPills");
+      const cats = ["ALL", ...new Set(products.map((p) => p.category))];
+      container.innerHTML = cats
+        .map(
+          (cat) => `
+          <button
+            class="cat-pill ${activePosCategory === cat ? "active" : ""}"
+            onclick="selectPosCategory('${escapeAttr(cat)}')"
+          >${cat === "ALL" ? "All Items" : escapeHtml(cat)}</button>
+        `
+        )
+        .join("");
+    }
+
+    function selectPosCategory(cat) {
+      activePosCategory = cat;
+      renderCategoryPills();
+      renderPosCatalog();
+    }
+
+    function renderPosCatalog() {
+      const query = document.getElementById("posSearchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("posProductGrid");
+
+      const filtered = products.filter((p) => {
+        const matchCat = activePosCategory === "ALL" || p.category === activePosCategory;
+        const matchText = p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:#64748b;">No matching products found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const rem = calculateRemaining(p);
+          const stockClass = rem <= 0 ? "zero" : rem <= 5 ? "low" : "";
+          const outClass = rem <= 0 ? "out-of-stock" : "";
+          return `
+            <div class="product-card ${outClass}" onclick="addToCart('${p.id}')">
+              <div>
+                <div class="card-cat">${escapeHtml(p.category)}</div>
+                <div class="card-title">${escapeHtml(p.name)}</div>
+              </div>
+              <div class="card-bottom">
+                <span class="card-price">₱${Number(p.price).toFixed(2)}</span>
+                <span class="card-stock ${stockClass}">${rem <= 0 ? "Out of Stock" : rem + " left"}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function addToCart(productId) {
+      const product = products.find((p) => p.id === productId);
+      if (!product) return;
+
+      const available = calculateRemaining(product);
+      if (available <= 0) {
+        showToast("Item is out of stock!");
+        return;
+      }
+
+      const existing = cart.find((c) => c.id === productId);
+      if (existing) {
+        if (existing.qty + 1 > available) {
+          showToast(`Only ${available} left in stock!`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex((c) => c.id === productId);
+      if (idx === -1) return;
+
+      const product = products.find((p) => p.id === productId);
+      const maxAvail = product ? calculateRemaining(product) : 9999;
+      const nextQty = cart[idx].qty + delta;
+
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > maxAvail) {
+        showToast(`Maximum available stock is ${maxAvail}`);
+        return;
+      } else {
+        cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById("cashTendered").value = "";
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      const countEl = document.getElementById("cartItemCount");
+      const totalEl = document.getElementById("cartTotalDisplay");
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = getCartTotal();
+
+      countEl.textContent = totalQty;
+      totalEl.textContent = `₱${totalAmt.toFixed(2)}`;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="cart-empty">Tap any product on the left to add it to the order.</div>`;
+        updateChangeDisplay();
+        return;
+      }
+
+      container.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${escapeHtml(item.name)}</div>
+              <div class="cart-item-unit">₱${item.price.toFixed(2)} each</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateCartQty('${item.id}', -1)">−</button>
+              <span class="qty-val">${item.qty}</span>
+              <button class="qty-btn" onclick="updateCartQty('${item.id}', 1)">+</button>
+            </div>
+            <div class="cart-item-sub">₱${(item.price * item.qty).toFixed(2)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      updateChangeDisplay();
+    }
+
+    function updateChangeDisplay() {
+      const total = getCartTotal();
+      const paid = parseFloat(document.getElementById("cashTendered").value) || 0;
+      const change = Math.max(0, paid - total);
+      document.getElementById("changeDisplay").textContent = `₱${change.toFixed(2)}`;
+    }
+
+    function completeSale() {
+      if (cart.length === 0) {
+        showToast("Cart is empty!");
+        return;
+      }
+
+      const total = getCartTotal();
+      const method = document.getElementById("paymentMethod").value;
+      const paidInput = parseFloat(document.getElementById("cashTendered").value);
+      const paid = isNaN(paidInput) ? total : paidInput;
+
+      if (method === "Cash" && !isNaN(paidInput) && paidInput < total) {
+        showToast("Amount paid is less than Total Due!");
+        return;
+      }
+
+      // Deduct stock by increasing Running Out Stocks
+      cart.forEach((cItem) => {
+        const prod = products.find((p) => p.id === cItem.id);
+        if (prod) {
+          prod.outStock = (Number(prod.outStock) || 0) + cItem.qty;
+        }
+      });
+
+      salesLog.unshift({
+        id: "SALE-" + Date.now(),
+        timestamp: new Date().toLocaleString(),
+        method,
+        total,
+        paid,
+        change: Math.max(0, paid - total),
+        items: structuredClone(cart)
+      });
+
+      saveProducts();
+      saveSales();
+      clearCart();
+      refreshAllViews();
+      showToast(`Sale completed! Total: ₱${total.toFixed(2)}`);
+    }
+
+    /* ================= STOCK MANAGER MODAL ================= */
+    function openStockModal() {
+      document.getElementById("stockManagerModal").classList.add("open");
+      filterStockTable();
+    }
+
+    function closeStockModal(notify = false) {
+      document.getElementById("stockManagerModal").classList.remove("open");
+      refreshAllViews();
+      if (notify) showToast("All inventory changes saved!");
+    }
+
+    function renderStockTable(list = products) {
+      const tbody = document.getElementById("stockTableBody");
+      const badge = document.getElementById("resultCountBadge");
+      tbody.innerHTML = "";
+      badge.textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:26px; color:#64748b;">
+              No products matched your search or filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      list.forEach((item) => {
+        const remaining = calculateRemaining(item);
+        const lowClass = remaining <= 5 ? "low-stock" : "";
+        const restockVal = Number(item.restockStock) || 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="col-name">${escapeHtml(item.name)}</td>
+          <td class="col-category">${escapeHtml(item.category)}</td>
+          <td>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              class="num-box box-price"
+              value="${Number(item.price).toFixed(2)}"
+              onchange="updateStockField('${item.id}', 'price', this.value)"
+            />
+          </td>
+          <td>
+            <input
+              type="number"
+              min="0"
+              class="num-box box-initial"
+              value="${item.initialStock}"
+              onchange="updateStockField('${item.id}', 'initialStock', this.value)"
+            />
+          </td>
+          <td>
+            <div class="restock-cell">
+              <input
+                type="number"
+                min="0"
+                class="num-box box-restock"
+                title="Total Additional Restock"
+                value="${restockVal}"
+                onchange="updateStockField('${item.id}', 'restockStock', this.value)"
+              />
+              <div class="restock-row">
+                <input
+                  type="number"
+                  min="1"
+                  class="quick-add-input"
+                  id="quick-add-${item.id}"
+                  placeholder="+Add"
+                  onkeydown="if(event.key === 'Enter') addRestockIncrement('${item.id}')"
+                />
+                <button type="button" class="btn-quick-add" onclick="addRestockIncrement('${item.id}')">+</button>
+              </div>
+            </div>
+          </td>
+          <td>
+            <input
+              type="number"
+              min="0"
+              class="num-box box-out"
+              value="${item.outStock || 0}"
+              onchange="updateStockField('${item.id}', 'outStock', this.value)"
+            />
+          </td>
+          <td>
+            <input
+              type="number"
+              class="num-box box-remaining ${lowClass}"
+              value="${remaining}"
+              readonly
+            />
+          </td>
+          <td>
+            <button type="button" class="btn-delete" onclick="deleteProduct('${item.id}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addNewProduct() {
+      const nameInput = document.getElementById("newItemName");
+      const catInput = document.getElementById("newItemCategory");
+      const priceInput = document.getElementById("newItemPrice");
+      const stockInput = document.getElementById("newItemStock");
+
+      const name = nameInput.value.trim().toUpperCase();
+      const category = catInput.value;
+      const price = parseFloat(priceInput.value);
+      const initialStock = parseInt(stockInput.value, 10);
+
+      if (!name) {
+        showToast("Please enter a product name.");
+        nameInput.focus();
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast("Please enter a valid price.");
+        priceInput.focus();
+        return;
+      }
+      if (isNaN(initialStock) || initialStock < 0) {
+        showToast("Please enter a valid initial stock.");
+        stockInput.focus();
+        return;
+      }
+
+      products.unshift({
+        id: "p_" + Date.now(),
+        name,
+        category,
+        price,
+        initialStock,
+        restockStock: 0,
+        outStock: 0
+      });
+
+      saveProducts();
+      nameInput.value = "";
+      priceInput.value = "";
+      stockInput.value = "";
+
+      filterStockTable();
+      refreshAllViews();
+      showToast(`Added "${name}"`);
+    }
+
+    function updateStockField(id, field, rawVal) {
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+
+      const parsed = field === "price" ? parseFloat(rawVal) : parseInt(rawVal, 10);
+      item[field] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+
+      saveProducts();
+      filterStockTable();
+      refreshAllViews();
+      showToast("Updated & saved automatically");
+    }
+
+    function addRestockIncrement(id) {
+      const inputEl = document.getElementById(`quick-add-${id}`);
+      if (!inputEl) return;
+
+      const addQty = parseInt(inputEl.value, 10);
+      if (isNaN(addQty) || addQty <= 0) {
+        showToast("Enter a positive quantity to add");
+        inputEl.focus();
+        return;
+      }
+
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+
+      item.restockStock = (Number(item.restockStock) || 0) + addQty;
+      saveProducts();
+      filterStockTable();
+      refreshAllViews();
+      showToast(`Restocked +${addQty} (${item.name})`);
+    }
+
+    function deleteProduct(id) {
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+      if (!confirm(`Delete "${item.name}" from inventory?`)) return;
+
+      products = products.filter((p) => p.id !== id);
+      cart = cart.filter((c) => c.id !== id);
+      saveProducts();
+      filterStockTable();
+      refreshAllViews();
+      showToast("Item deleted");
+    }
+
+    function filterStockTable() {
+      const searchInput = document.getElementById("stockSearchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const query = searchInput.value.trim().toLowerCase();
+      const cat = document.getElementById("stockCategoryFilter").value;
+      const lowOnly = document.getElementById("lowStockOnly").checked;
+
+      clearBtn.style.display = query.length > 0 ? "block" : "none";
+
+      const filtered = products.filter((item) => {
+        const matchesText =
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        const matchesCat = cat === "ALL" || item.category === cat;
+        const matchesLow = !lowOnly || calculateRemaining(item) <= 5;
+        return matchesText && matchesCat && matchesLow;
+      });
+
+      renderStockTable(filtered);
+    }
+
+    function clearStockSearch() {
+      document.getElementById("stockSearchInput").value = "";
+      filterStockTable();
+    }
+
+    function resetDefaultCatalog() {
+      if (!confirm("Reset all stocks and restore the default product catalog?")) return;
+      products = structuredClone(DEFAULT_CATALOG);
+      saveProducts();
+      clearStockSearch();
+      document.getElementById("stockCategoryFilter").value = "ALL";
+      document.getElementById("lowStockOnly").checked = false;
+      filterStockTable();
+      refreshAllViews();
+      showToast("Default catalog restored");
+    }
+
+    /* ================= SALES LOG MODAL ================= */
+    function openSalesModal() {
+      const container = document.getElementById("salesListContainer");
+      const revEl = document.getElementById("totalSalesRevenue");
+      const totalRev = salesLog.reduce((s, r) => s + r.total, 0);
+      revEl.textContent = `₱${totalRev.toFixed(2)}`;
+
+      if (salesLog.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">No sales recorded yet.</div>`;
+      } else {
+        container.innerHTML = salesLog
+          .map(
+            (s) => `
+            <div class="sale-record">
+              <div>
+                <div style="font-weight:700; color:#f8fafc;">${s.timestamp} &bull; <span style="color:#38bdf8;">${escapeHtml(s.method)}</span></div>
+                <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">
+                  ${s.items.map((i) => `${i.qty}x ${escapeHtml(i.name)}`).join(", ")}
+                </div>
+              </div>
+              <div style="font-weight:800; font-size:1.05rem; color:#10b981;">₱${s.total.toFixed(2)}</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      document.getElementById("salesLogModal").classList.add("open");
+    }
+
+    function closeSalesModal() {
+      document.getElementById("salesLogModal").classList.remove("open");
+    }
+
+    function clearSalesLog() {
+      if (!confirm("Clear all recorded sales history?")) return;
+      salesLog = [];
+      saveSales();
+      updateSalesCount();
+      openSalesModal();
+    }
+
+    function updateSalesCount() {
+      document.getElementById("salesCountTop").textContent = salesLog.length;
+    }
+
+    function refreshAllViews() {
+      renderCategoryPills();
+      renderPosCatalog();
+      renderCart();
+      updateSalesCount();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\'");
+    }
+
+    // Boot POS
+    refreshAllViews();
+  </script>
+</body>
+</html>
