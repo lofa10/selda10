@@ -844,7 +844,28 @@
     </div>
   </div>
 
-  <div id="posToast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0e1f18;border:1px solid var(--accent-green);color:var(--accent-green);padding:11px 18px;border-radius:8px;font-size:13px;font-weight:700;z-index:10000;box-shadow:0 10px 30px rgba(0,0,0,0.6);display:none;max-width:90vw;text-align:center;"></div>
+  <!-- Item Saved Confirmation Pop-Up Modal -->
+  <div class="modal-backdrop" id="itemSavedModal" style="z-index: 10001;">
+    <div class="modal" style="max-width: 420px; border-color: var(--accent-green);">
+      <div class="modal-header" style="background: rgba(0, 230, 118, 0.08);">
+        <h3 style="display:flex;align-items:center;gap:8px;color:var(--accent-green);">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent-green);color:#04140a;font-weight:900;font-size:14px;">✓</span>
+          Item Successfully Added
+        </h3>
+        <button type="button" class="btn" onclick="closeItemSavedModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 18px 16px;">
+        <p style="font-size:13.5px;color:var(--text-main);margin-bottom:12px;line-height:1.45;">
+          The encoded item details have been successfully saved and added to your product list.
+        </p>
+        <div id="itemSavedDetails" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.6;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cyan" style="min-height:42px;padding:8px 14px;" onclick="addAnotherFromSavedModal()">+ Add Another</button>
+        <button type="button" id="itemSavedOkBtn" class="btn btn-primary" style="min-height:42px;padding:8px 22px;font-size:13.5px;" onclick="closeItemSavedModal()">OK</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // Complete 349-Item Catalog Extracted from Uploaded Price List
@@ -4229,17 +4250,13 @@
       if (isOpen) priceInput.value = '';
     }
 
-    let toastTimer = null;
-    function showPosToast(msg, isError) {
-      const el = document.getElementById('posToast');
-      if (!el) return;
-      el.textContent = msg;
-      el.style.borderColor = isError ? 'var(--accent-danger)' : 'var(--accent-green)';
-      el.style.color = isError ? 'var(--accent-danger)' : 'var(--accent-green)';
-      el.style.background = isError ? '#241014' : '#0e1f18';
-      el.style.display = 'block';
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function showCustomItemError(msg) {
@@ -4253,6 +4270,39 @@
           errEl.style.display = 'none';
         }
       }
+    }
+
+    function showItemSavedModal(item, savePermanent) {
+      const detailsEl = document.getElementById('itemSavedDetails');
+      if (detailsEl) {
+        const priceLabel = item.openPrice ? 'OPEN PRICE (Entered at POS)' : formatPeso(item.price);
+        const scopeLabel = savePermanent ? 'Saved permanently to Product List & Stock Manager' : 'Added to current session Product List';
+        detailsEl.innerHTML = `
+          <div><span style="color:var(--text-muted);">Item:</span> <strong style="color:var(--text-main);">${escapeHtml(item.name)}</strong></div>
+          <div><span style="color:var(--text-muted);">Category:</span> <span style="color:var(--accent-cyan);">${escapeHtml(item.category)}</span></div>
+          <div><span style="color:var(--text-muted);">Unit Price:</span> <strong style="color:var(--accent-green);font-family:var(--font-mono);">${priceLabel}</strong></div>
+          <div><span style="color:var(--text-muted);">Initial Stock:</span> <strong style="color:var(--text-main);font-family:var(--font-mono);">${item.initialStock}</strong></div>
+          <div style="margin-top:4px;font-size:11.5px;color:var(--accent-warn);">${scopeLabel}</div>
+        `;
+      }
+      const savedModal = document.getElementById('itemSavedModal');
+      if (savedModal) {
+        savedModal.classList.add('open');
+        savedModal.style.display = 'flex';
+      }
+      const okBtn = document.getElementById('itemSavedOkBtn');
+      if (okBtn) {
+        setTimeout(() => okBtn.focus(), 50);
+      }
+    }
+
+    function closeItemSavedModal() {
+      closeModal('itemSavedModal');
+    }
+
+    function addAnotherFromSavedModal() {
+      closeModal('itemSavedModal');
+      openAddModal();
     }
 
     function openAddModal() {
@@ -4291,7 +4341,7 @@
         e.preventDefault();
       }
       const now = Date.now();
-      if (now - lastSaveCustomStamp < 350) return;
+      if (now - lastSaveCustomStamp < 400) return;
       lastSaveCustomStamp = now;
 
       showCustomItemError('');
@@ -4320,7 +4370,6 @@
         return;
       }
 
-      // Blur active input so tablet virtual keyboard closes cleanly without swallowing events
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
@@ -4352,7 +4401,7 @@
       }
 
       closeModal('addItemModal');
-      showPosToast(`Saved "${name}" to the product list.`, false);
+      showItemSavedModal(newItem, savePermanent);
     }
 
     // Direct touch & pointer bindings for tablet browsers so keyboard dismissal never cancels the tap
@@ -4361,6 +4410,10 @@
       if (btn) {
         btn.addEventListener('touchend', saveCustomItem, { passive: false });
         btn.addEventListener('pointerup', saveCustomItem);
+      }
+      const okBtn = document.getElementById('itemSavedOkBtn');
+      if (okBtn) {
+        okBtn.addEventListener('touchend', function(e) { e.preventDefault(); closeItemSavedModal(); }, { passive: false });
       }
       ['customItemName', 'customItemPrice', 'customItemStock'].forEach(id => {
         const inp = document.getElementById(id);
