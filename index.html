@@ -694,7 +694,7 @@
           <strong id="changeDue">₱0.00</strong>
         </div>
 
-        <button class="btn btn-primary checkout-btn" onclick="completeSale()">COMPLETE SALE &amp; PRINT RECEIPT</button>
+        <button type="button" id="completeSaleBtn" class="btn btn-primary checkout-btn" onclick="completeSale()">COMPLETE SALE &amp; PRINT RECEIPT</button>
       </div>
     </aside>
   </main>
@@ -741,19 +741,19 @@
   </div>
 
   <!-- Receipt Modal -->
-  <div class="modal-backdrop" id="receiptModal">
+  <div class="modal-backdrop" id="receiptModal" style="z-index: 9999;">
     <div class="modal">
       <div class="modal-header">
-        <h3>Transaction Completed</h3>
-        <button class="btn" onclick="closeModal('receiptModal')">✕</button>
+        <h3>Sale Completed — Official Receipt</h3>
+        <button type="button" class="btn" onclick="startNewSaleFromReceipt()">✕</button>
       </div>
       <div class="modal-body">
         <div class="receipt-paper" id="receiptPrintArea"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-danger" id="voidLatestReceiptBtn" onclick="voidLatestReceipt()">Void Receipt</button>
-        <button class="btn" onclick="closeModal('receiptModal')">New Order</button>
-        <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+        <button type="button" class="btn btn-danger" id="voidLatestReceiptBtn" onclick="voidLatestReceipt()">Void Receipt</button>
+        <button type="button" class="btn btn-cyan" onclick="startNewSaleFromReceipt()">+ New Sale</button>
+        <button type="button" class="btn btn-primary" onclick="printReceiptAndReadyNext()">Print Receipt</button>
       </div>
     </div>
   </div>
@@ -3967,93 +3967,152 @@
     }
 
     // Checkout
+    let isCompletingSale = false;
+
     function completeSale() {
+      if (isCompletingSale) return;
+
       const total = getCartTotal();
-      if (cart.length === 0) {
+      if (!Array.isArray(cart) || cart.length === 0) {
         alert('Cart is empty. Add items before checking out.');
         return;
       }
 
-      const method = document.getElementById('paymentMethod').value;
-      let tendered = parseFloat(document.getElementById('amountTendered').value);
+      const methodEl = document.getElementById('paymentMethod');
+      const tenderedEl = document.getElementById('amountTendered');
+      const method = methodEl ? methodEl.value : 'CASH';
+      let tendered = parseFloat(tenderedEl ? tenderedEl.value : '');
 
       if (isNaN(tendered)) {
         if (method !== 'CASH') {
           tendered = total;
         } else {
           alert('Please enter the cash amount tendered.');
-          document.getElementById('amountTendered').focus();
+          if (tenderedEl) tenderedEl.focus();
           return;
         }
       }
 
       if (tendered < total) {
         alert('Amount tendered is less than the total due.');
+        if (tenderedEl) tenderedEl.focus();
         return;
       }
 
-      const subtotal = getCartSubtotal();
-      const discount = getCartDiscount();
-      const change = tendered - total;
-      const txId = generateNextReceiptNo();
-      const timestamp = new Date().toLocaleString('en-PH');
+      isCompletingSale = true;
+      const saleBtn = document.getElementById('completeSaleBtn');
+      if (saleBtn) saleBtn.disabled = true;
 
-      const saleRecord = {
-        id: txId,
-        shift: activeShift,
-        timestamp,
-        method,
-        subtotal,
-        discount,
-        total,
-        tendered,
-        change,
-        archived: false,
-        voided: false,
-        items: cart.map(i => ({ id: i.id, name: i.name, category: i.category, price: i.price, qty: i.qty }))
-      };
+      try {
+        const subtotal = getCartSubtotal();
+        const discount = getCartDiscount();
+        const change = tendered - total;
+        const txId = generateNextReceiptNo();
+        const timestamp = new Date().toLocaleString('en-PH');
+        const soldItems = cart.map(i => ({
+          id: i.id,
+          name: i.name,
+          category: i.category,
+          price: i.price,
+          qty: i.qty
+        }));
 
-      salesHistory.unshift(saleRecord);
-      localStorage.setItem('selda_pos_sales_v2', JSON.stringify(salesHistory));
-      updateSalesBadge();
-      renderProducts();
+        const saleRecord = {
+          id: txId,
+          shift: activeShift,
+          timestamp,
+          method,
+          subtotal,
+          discount,
+          total,
+          tendered,
+          change,
+          archived: false,
+          voided: false,
+          items: soldItems
+        };
 
-      const itemsHtml = saleRecord.items.map(i => `
-        <div class="receipt-item">
-          <div style="max-width:68%;">${i.qty}x ${i.name}</div>
-          <div>${formatPeso(i.price * i.qty)}</div>
-        </div>
-      `).join('');
+        // 1. Clear current order immediately so repeated clicks can never duplicate this sale
+        clearCart();
 
-      const discountHtml = discount > 0
-        ? `<div class="receipt-item"><span>Subtotal</span><span>${formatPeso(subtotal)}</span></div>
-           <div class="receipt-item"><span>Discount</span><span>-${formatPeso(discount)}</span></div>`
-        : '';
+        // 2. Record sale and persist safely
+        salesHistory.unshift(saleRecord);
+        try {
+          localStorage.setItem('selda_pos_sales_v2', JSON.stringify(salesHistory));
+        } catch (storageErr) {
+          console.warn('Storage warning while saving sale:', storageErr);
+        }
 
-      document.getElementById('receiptPrintArea').innerHTML = `
-        <div class="receipt-center">
-          <strong>SELDA DIEZ 24 HOURS MINIMART</strong><br/>
-          Kidapawan City, Cotabato<br/>
-          Shift: ${activeShift}<br/>
-          <span>${timestamp}</span><br/>
-          <strong>Ref: ${txId}</strong>
-        </div>
-        <div class="receipt-divider"></div>
-        ${itemsHtml}
-        <div class="receipt-divider"></div>
-        ${discountHtml}
-        <div class="receipt-item"><strong>TOTAL DUE</strong><strong>${formatPeso(total)}</strong></div>
-        <div class="receipt-item"><span>Paid via (${method})</span><span>${formatPeso(tendered)}</span></div>
-        <div class="receipt-item"><span>CHANGE</span><span>${formatPeso(change)}</span></div>
-        <div class="receipt-divider"></div>
-        <div class="receipt-center">
-          Thank you for shopping at Selda DIEZ!<br/>
-          Open 24 Hours Daily
-        </div>
-      `;
+        updateSalesBadge();
+        renderProducts();
 
-      document.getElementById('receiptModal').classList.add('open');
+        // 3. Build receipt preview and pop up Receipt Modal
+        const itemsHtml = soldItems.map(i => `
+          <div class="receipt-item">
+            <div style="max-width:68%;">${i.qty}x ${i.name}</div>
+            <div>${formatPeso(i.price * i.qty)}</div>
+          </div>
+        `).join('');
+
+        const discountHtml = discount > 0
+          ? `<div class="receipt-item"><span>Subtotal</span><span>${formatPeso(subtotal)}</span></div>
+             <div class="receipt-item"><span>Discount</span><span>-${formatPeso(discount)}</span></div>`
+          : '';
+
+        const receiptArea = document.getElementById('receiptPrintArea');
+        if (receiptArea) {
+          receiptArea.innerHTML = `
+            <div class="receipt-center">
+              <strong>SELDA DIEZ 24 HOURS MINIMART</strong><br/>
+              Kidapawan City, Cotabato<br/>
+              Shift: ${activeShift}<br/>
+              <span>${timestamp}</span><br/>
+              <strong>Ref: ${txId}</strong>
+            </div>
+            <div class="receipt-divider"></div>
+            ${itemsHtml}
+            <div class="receipt-divider"></div>
+            ${discountHtml}
+            <div class="receipt-item"><strong>TOTAL DUE</strong><strong>${formatPeso(total)}</strong></div>
+            <div class="receipt-item"><span>Paid via (${method})</span><span>${formatPeso(tendered)}</span></div>
+            <div class="receipt-item"><span>CHANGE</span><span>${formatPeso(change)}</span></div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-center">
+              Thank you for shopping at Selda DIEZ!<br/>
+              Open 24 Hours Daily
+            </div>
+          `;
+        }
+
+        const modalEl = document.getElementById('receiptModal');
+        if (modalEl) {
+          modalEl.classList.add('open');
+          modalEl.style.display = 'flex';
+        }
+      } catch (err) {
+        console.error('Checkout error:', err);
+        alert('Receipt notice: ' + (err && err.message ? err.message : 'Transaction processed.'));
+      } finally {
+        isCompletingSale = false;
+        if (saleBtn) saleBtn.disabled = false;
+      }
+    }
+
+    function startNewSaleFromReceipt() {
+      closeModal('receiptModal');
       clearCart();
+      if (document.getElementById('paymentMethod')) {
+        document.getElementById('paymentMethod').value = 'CASH';
+      }
+      if (searchInput) {
+        searchInput.value = '';
+        renderProducts();
+        searchInput.focus();
+      }
+    }
+
+    function printReceiptAndReadyNext() {
+      window.print();
     }
 
     // Stock Manager
@@ -4415,7 +4474,10 @@
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open');
+      el.style.display = '';
     }
 
     // Search & Shortcuts
