@@ -32,11 +32,18 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       font-family: var(--font-sans);
       background-color: var(--bg-primary);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -156,8 +163,9 @@
     /* Workspace */
     .workspace {
       display: grid;
-      grid-template-columns: 1fr 410px;
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
       flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -469,26 +477,41 @@
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
-      display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px;
+      overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px;
-      width: 100%; max-width: 560px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+      width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh;
+      display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
-    .modal.modal-wide { max-width: 1050px; }
+    .modal.modal-wide { max-width: 96vw; }
 
     .modal-header {
-      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-shrink: 0;
     }
     .modal-header h3 { font-size: 15px; color: var(--accent-green); }
-    .modal-body { padding: 14px 18px; overflow-y: auto; font-size: 13px; }
+    .modal-body {
+      padding: 12px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      font-size: 13px; flex: 1; min-height: 0;
+    }
     .modal-footer {
-      padding: 11px 18px; border-top: 1px solid var(--border);
+      padding: 10px 16px; border-top: 1px solid var(--border);
       display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
 
     /* Stock Manager Table */
@@ -547,8 +570,24 @@
       #receiptPrintArea { position: fixed; left: 0; top: 0; width: 80mm; padding: 4mm; }
     }
 
-    @media (max-width: 920px) {
-      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    @media (max-width: 1180px) {
+      header { padding: 8px 12px; gap: 8px; }
+      .brand-title h1 { font-size: 14px; }
+      .btn { padding: 8px 11px; min-height: 36px; }
+      .qty-btn { width: 30px; height: 30px; font-size: 15px; }
+      .workspace { grid-template-columns: minmax(0, 1fr) 355px; }
+      .catalog-pane { padding: 10px 12px; }
+      .product-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+      .cart-header { padding: 10px 12px; }
+      .cart-items { padding: 8px 12px; }
+      .checkout-box { padding: 10px 12px; gap: 7px; }
+      .quick-cash button { padding: 8px 2px; font-size: 11px; }
+      .checkout-btn { padding: 12px; }
+    }
+
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+      .catalog-pane { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
@@ -675,13 +714,13 @@
             Formula: Initial Stock + Restock − Running Out Stock = Running Remaining Stock
           </div>
         </div>
-        <div style="max-height:56vh;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
-          <table class="data-table">
+        <div class="table-scroll-wrap" style="max-height:54dvh;">
+          <table class="data-table" style="min-width:860px;">
             <thead>
               <tr>
                 <th>Item Description</th>
                 <th>Category</th>
-                <th style="text-align:right;">Price</th>
+                <th style="text-align:right;">Price (₱)</th>
                 <th style="text-align:right;">Initial Stock</th>
                 <th style="text-align:right;">+ Restock</th>
                 <th style="text-align:right;">− Running Out</th>
@@ -793,7 +832,7 @@
             <strong id="kpiTxCount">0</strong>
           </div>
         </div>
-        <div id="salesLogContent" style="max-height:48vh;overflow-y:auto;"></div>
+        <div id="salesLogContent" class="table-scroll-wrap" style="max-height:48dvh;"></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-danger" onclick="clearAllSalesReports()">Clear All Reports</button>
@@ -3606,6 +3645,7 @@
     let savedCustom = JSON.parse(localStorage.getItem('selda_pos_custom_items') || '[]');
     let deletedItemIds = JSON.parse(localStorage.getItem('selda_pos_deleted_ids') || '[]');
     let stockMap = JSON.parse(localStorage.getItem('selda_pos_stock_map') || '{}');
+    let priceMap = JSON.parse(localStorage.getItem('selda_pos_price_map') || '{}');
     let salesHistory = JSON.parse(localStorage.getItem('selda_pos_sales_v2') || '[]');
     let activeShift = localStorage.getItem('selda_pos_active_shift') || '8AM-8PM (Day Shift)';
     let receiptCounter = parseInt(localStorage.getItem('selda_pos_receipt_seq') || '0', 10) || 0;
@@ -3633,8 +3673,10 @@
         .filter(item => !deletedItemIds.includes(item.id))
         .map(item => {
           const saved = stockMap[item.id] || { initialStock: item.initialStock || 0, restock: item.restock || 0 };
+          const savedPrice = Object.prototype.hasOwnProperty.call(priceMap, item.id) ? Number(priceMap[item.id]) : Number(item.price);
           return {
             ...item,
+            price: isNaN(savedPrice) ? Number(item.price) : savedPrice,
             initialStock: Number(saved.initialStock) || 0,
             restock: Number(saved.restock) || 0
           };
@@ -4034,7 +4076,13 @@
           <tr>
             <td><strong>${p.name}</strong></td>
             <td style="color:var(--text-muted);font-size:11px;">${p.category}</td>
-            <td style="text-align:right;font-family:var(--font-mono);color:${p.openPrice ? 'var(--accent-warn)' : 'inherit'};">${p.openPrice ? 'OPEN' : formatPeso(p.price)}</td>
+            <td style="text-align:right;">
+              ${p.openPrice
+                ? `<span style="font-family:var(--font-mono);color:var(--accent-warn);font-weight:700;">OPEN</span>`
+                : `<input type="number" class="stock-num-input" value="${p.price}" min="0" step="0.01"
+                     onchange="updateProductPrice(${p.id}, this.value)" />`
+              }
+            </td>
             <td style="text-align:right;">
               <input type="number" class="stock-num-input" value="${m.initial}" min="0"
                 onchange="updateProductStock(${p.id}, 'initialStock', this.value)" />
@@ -4051,6 +4099,24 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function updateProductPrice(productId, rawVal) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const parsed = parseFloat(rawVal);
+      const newPrice = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      prod.price = newPrice;
+      priceMap[productId] = newPrice;
+      localStorage.setItem('selda_pos_price_map', JSON.stringify(priceMap));
+
+      const customIdx = savedCustom.findIndex(item => item.id === productId);
+      if (customIdx !== -1) {
+        savedCustom[customIdx].price = newPrice;
+        localStorage.setItem('selda_pos_custom_items', JSON.stringify(savedCustom));
+      }
+
+      renderProducts();
     }
 
     function updateProductStock(productId, field, rawVal) {
@@ -4244,7 +4310,7 @@
         container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:24px;">No completed transactions yet.</p>`;
       } else {
         container.innerHTML = `
-          <table class="data-table">
+          <table class="data-table" style="min-width:940px;">
             <thead>
               <tr>
                 <th>Ref #</th>
