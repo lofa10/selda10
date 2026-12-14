@@ -793,11 +793,12 @@
             <input type="checkbox" id="saveToCatalogCheck" checked style="width:auto;" />
             Save permanently to product list &amp; Stock Manager
           </label>
+          <div id="customItemError" style="display:none;background:rgba(255,82,82,0.14);border:1px solid var(--accent-danger);color:var(--accent-danger);padding:8px 10px;border-radius:6px;font-size:12px;font-weight:600;"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn" onclick="closeModal('addItemModal')">Cancel</button>
-        <button type="button" id="saveCustomItemBtn" class="btn btn-primary" onclick="saveCustomItem()">Save to List</button>
+        <button type="button" id="cancelCustomItemBtn" class="btn" onclick="closeModal('addItemModal')">Cancel</button>
+        <button type="button" id="saveCustomItemBtn" class="btn btn-primary" style="min-height:44px;padding:10px 18px;font-size:13.5px;touch-action:manipulation;" onclick="saveCustomItem()">Save to List</button>
       </div>
     </div>
   </div>
@@ -842,6 +843,8 @@
       </div>
     </div>
   </div>
+
+  <div id="posToast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0e1f18;border:1px solid var(--accent-green);color:var(--accent-green);padding:11px 18px;border-radius:8px;font-size:13px;font-weight:700;z-index:10000;box-shadow:0 10px 30px rgba(0,0,0,0.6);display:none;max-width:90vw;text-align:center;"></div>
 
   <script>
     // Complete 349-Item Catalog Extracted from Uploaded Price List
@@ -3889,7 +3892,7 @@
 
     function getCartDiscount() {
       const subtotal = getCartSubtotal();
-      const raw = parseFloat(document.getElementById('discountAmount')?.value) || 0;
+      const raw = parseFloat((document.getElementById('discountAmount') && document.getElementById('discountAmount').value)) || 0;
       return Math.min(Math.max(0, raw), subtotal);
     }
 
@@ -4226,6 +4229,32 @@
       if (isOpen) priceInput.value = '';
     }
 
+    let toastTimer = null;
+    function showPosToast(msg, isError) {
+      const el = document.getElementById('posToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'var(--accent-danger)' : 'var(--accent-green)';
+      el.style.color = isError ? 'var(--accent-danger)' : 'var(--accent-green)';
+      el.style.background = isError ? '#241014' : '#0e1f18';
+      el.style.display = 'block';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function showCustomItemError(msg) {
+      const errEl = document.getElementById('customItemError');
+      if (errEl) {
+        if (msg) {
+          errEl.textContent = msg;
+          errEl.style.display = 'block';
+        } else {
+          errEl.textContent = '';
+          errEl.style.display = 'none';
+        }
+      }
+    }
+
     function openAddModal() {
       const nameEl = document.getElementById('customItemName');
       const priceEl = document.getElementById('customItemPrice');
@@ -4234,6 +4263,7 @@
       const saveCheckEl = document.getElementById('saveToCatalogCheck');
       const catEl = document.getElementById('customItemCategory');
 
+      showCustomItemError('');
       if (catEl && catEl.options.length === 0) {
         renderCategories();
       }
@@ -4255,7 +4285,16 @@
       if (nameEl) nameEl.focus();
     }
 
-    function saveCustomItem() {
+    let lastSaveCustomStamp = 0;
+    function saveCustomItem(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      const now = Date.now();
+      if (now - lastSaveCustomStamp < 350) return;
+      lastSaveCustomStamp = now;
+
+      showCustomItemError('');
       const nameEl = document.getElementById('customItemName');
       const catEl = document.getElementById('customItemCategory');
       const openCheckEl = document.getElementById('openPriceCheck');
@@ -4271,22 +4310,30 @@
       const savePermanent = saveCheckEl ? saveCheckEl.checked : true;
 
       if (!name) {
-        alert('Please enter a valid item name.');
+        showCustomItemError('Please enter a valid item name.');
         if (nameEl) nameEl.focus();
         return;
       }
       if (!openPrice && (isNaN(rawPrice) || rawPrice < 0)) {
-        alert('Please enter a valid unit price, or check "Open Price".');
+        showCustomItemError('Please enter a valid unit price, or check "Open Price".');
         if (priceEl) priceEl.focus();
         return;
+      }
+
+      // Blur active input so tablet virtual keyboard closes cleanly without swallowing events
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
       }
 
       const price = openPrice ? 0 : rawPrice;
       const newItem = { id: Date.now(), name, category, price, openPrice, initialStock, restock: 0 };
 
-      // Always add to the active product list, and persist to localStorage when checked
       products.push(newItem);
-      persistStockMap();
+      try {
+        persistStockMap();
+      } catch (err) {
+        console.warn('Storage warning while saving stock map:', err);
+      }
 
       if (savePermanent) {
         savedCustom.push(newItem);
@@ -4299,13 +4346,34 @@
 
       renderCategories();
       renderProducts();
-      if (document.getElementById('stockModal')?.classList.contains('open')) {
+      const stockModalEl = document.getElementById('stockModal');
+      if (stockModalEl && stockModalEl.classList.contains('open')) {
         renderStockTable();
       }
 
       closeModal('addItemModal');
-      alert(`"${name}" has been saved to the product list.`);
+      showPosToast(`Saved "${name}" to the product list.`, false);
     }
+
+    // Direct touch & pointer bindings for tablet browsers so keyboard dismissal never cancels the tap
+    (function bindTabletSaveCustomItem() {
+      const btn = document.getElementById('saveCustomItemBtn');
+      if (btn) {
+        btn.addEventListener('touchend', saveCustomItem, { passive: false });
+        btn.addEventListener('pointerup', saveCustomItem);
+      }
+      ['customItemName', 'customItemPrice', 'customItemStock'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              saveCustomItem(ev);
+            }
+          });
+        }
+      });
+    })();
 
     function deleteProductFromStockManager(productId) {
       const prod = products.find(p => p.id === productId);
