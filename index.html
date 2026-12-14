@@ -759,11 +759,11 @@
   </div>
 
   <!-- Add Custom Item Modal -->
-  <div class="modal-backdrop" id="addItemModal">
+  <div class="modal-backdrop" id="addItemModal" style="z-index: 9998;">
     <div class="modal">
       <div class="modal-header">
         <h3>Add Custom Item / Quick Price</h3>
-        <button class="btn" onclick="closeModal('addItemModal')">✕</button>
+        <button type="button" class="btn" onclick="closeModal('addItemModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="form-stack">
@@ -787,17 +787,17 @@
           </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--accent-warn);font-weight:600;cursor:pointer;">
             <input type="checkbox" id="openPriceCheck" onchange="toggleOpenPriceInput()" style="width:auto;" />
-            Open Price (leave price open &amp; enter price when adding to order)
+            Open Price (leave price open &amp; enter price when tapped in catalog)
           </label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);cursor:pointer;">
             <input type="checkbox" id="saveToCatalogCheck" checked style="width:auto;" />
-            Save permanently to browser catalog
+            Save permanently to product list &amp; Stock Manager
           </label>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn" onclick="closeModal('addItemModal')">Cancel</button>
-        <button class="btn btn-primary" onclick="saveCustomItem()">Add to Order</button>
+        <button type="button" class="btn" onclick="closeModal('addItemModal')">Cancel</button>
+        <button type="button" id="saveCustomItemBtn" class="btn btn-primary" onclick="saveCustomItem()">Save to List</button>
       </div>
     </div>
   </div>
@@ -4227,62 +4227,84 @@
     }
 
     function openAddModal() {
-      document.getElementById('customItemName').value = '';
-      document.getElementById('customItemPrice').value = '';
-      document.getElementById('customItemPrice').disabled = false;
-      document.getElementById('customItemPrice').placeholder = '0.00';
-      document.getElementById('openPriceCheck').checked = false;
-      document.getElementById('customItemStock').value = '0';
-      document.getElementById('addItemModal').classList.add('open');
-      document.getElementById('customItemName').focus();
+      const nameEl = document.getElementById('customItemName');
+      const priceEl = document.getElementById('customItemPrice');
+      const openCheckEl = document.getElementById('openPriceCheck');
+      const stockEl = document.getElementById('customItemStock');
+      const saveCheckEl = document.getElementById('saveToCatalogCheck');
+      const catEl = document.getElementById('customItemCategory');
+
+      if (catEl && catEl.options.length === 0) {
+        renderCategories();
+      }
+      if (nameEl) nameEl.value = '';
+      if (priceEl) {
+        priceEl.value = '';
+        priceEl.disabled = false;
+        priceEl.placeholder = '0.00';
+      }
+      if (openCheckEl) openCheckEl.checked = false;
+      if (stockEl) stockEl.value = '0';
+      if (saveCheckEl) saveCheckEl.checked = true;
+
+      const modalEl = document.getElementById('addItemModal');
+      if (modalEl) {
+        modalEl.classList.add('open');
+        modalEl.style.display = 'flex';
+      }
+      if (nameEl) nameEl.focus();
     }
 
     function saveCustomItem() {
-      const name = document.getElementById('customItemName').value.trim().toUpperCase();
-      const category = document.getElementById('customItemCategory').value;
-      const openPrice = document.getElementById('openPriceCheck').checked;
-      const rawPrice = parseFloat(document.getElementById('customItemPrice').value);
-      const initialStock = parseInt(document.getElementById('customItemStock').value, 10) || 0;
-      const savePermanent = document.getElementById('saveToCatalogCheck').checked;
+      const nameEl = document.getElementById('customItemName');
+      const catEl = document.getElementById('customItemCategory');
+      const openCheckEl = document.getElementById('openPriceCheck');
+      const priceEl = document.getElementById('customItemPrice');
+      const stockEl = document.getElementById('customItemStock');
+      const saveCheckEl = document.getElementById('saveToCatalogCheck');
+
+      const name = (nameEl ? nameEl.value : '').trim().toUpperCase();
+      const category = (catEl && catEl.value) ? catEl.value : 'Snacks, Biscuits & Confectionery';
+      const openPrice = !!(openCheckEl && openCheckEl.checked);
+      const rawPrice = parseFloat(priceEl ? priceEl.value : '');
+      const initialStock = Math.max(0, parseInt(stockEl ? stockEl.value : '0', 10) || 0);
+      const savePermanent = saveCheckEl ? saveCheckEl.checked : true;
 
       if (!name) {
         alert('Please enter a valid item name.');
+        if (nameEl) nameEl.focus();
         return;
       }
       if (!openPrice && (isNaN(rawPrice) || rawPrice < 0)) {
         alert('Please enter a valid unit price, or check "Open Price".');
+        if (priceEl) priceEl.focus();
         return;
       }
 
       const price = openPrice ? 0 : rawPrice;
       const newItem = { id: Date.now(), name, category, price, openPrice, initialStock, restock: 0 };
 
+      // Always add to the active product list, and persist to localStorage when checked
+      products.push(newItem);
+      persistStockMap();
+
       if (savePermanent) {
         savedCustom.push(newItem);
-        localStorage.setItem('selda_pos_custom_items', JSON.stringify(savedCustom));
-        products.push(newItem);
-        persistStockMap();
-        renderCategories();
-        renderProducts();
-        if (document.getElementById('stockModal').classList.contains('open')) {
-          renderStockTable();
+        try {
+          localStorage.setItem('selda_pos_custom_items', JSON.stringify(savedCustom));
+        } catch (err) {
+          console.warn('Storage warning while saving custom item:', err);
         }
       }
 
-      if (openPrice) {
-        const entered = prompt(`Enter current price (₱) for ${name}:`, '');
-        if (entered !== null) {
-          const parsed = parseFloat(entered);
-          if (!isNaN(parsed) && parsed >= 0) {
-            cart.push({ ...newItem, price: parsed, cartKey: `${newItem.id}_${parsed}_${Date.now()}`, qty: 1 });
-            renderCart();
-          }
-        }
-      } else {
-        cart.push({ ...newItem, cartKey: `${newItem.id}_${price}_${Date.now()}`, qty: 1 });
-        renderCart();
+      renderCategories();
+      renderProducts();
+      if (document.getElementById('stockModal')?.classList.contains('open')) {
+        renderStockTable();
       }
+
       closeModal('addItemModal');
+      alert(`"${name}" has been saved to the product list.`);
     }
 
     function deleteProductFromStockManager(productId) {
