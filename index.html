@@ -610,6 +610,7 @@
           <option value="8PM-8AM (Night Shift)">8PM - 8AM (Night Shift)</option>
         </select>
       </div>
+      <div class="clock-box" id="cloudSyncBadge" title="Google Sheets Auto-Sync Status" style="color:var(--accent-cyan);border-color:rgba(0,229,255,0.35);">☁ Sync: Ready</div>
       <div class="clock-box" id="liveClock">--:--:--</div>
       <button class="btn btn-warn" onclick="openStockModal()">Stock Manager</button>
       <button class="btn btn-cyan" onclick="openAddModal()">+ Custom Item</button>
@@ -4069,6 +4070,7 @@
 
         updateSalesBadge();
         renderProducts();
+        queueSaleCloudUpload(saleRecord);
 
         // 3. Build receipt preview and pop up Receipt Modal
         const itemsHtml = soldItems.map(i => `
@@ -4200,6 +4202,7 @@
       }
 
       renderProducts();
+      queueStockCloudUpload([prod]);
     }
 
     function updateProductStock(productId, field, rawVal) {
@@ -4214,6 +4217,7 @@
         cell.style.color = m.remaining <= 0 ? 'var(--accent-danger)' : (m.remaining <= 5 ? 'var(--accent-warn)' : 'var(--accent-green)');
       }
       renderProducts();
+      queueStockCloudUpload([prod]);
     }
 
     function rolloverShiftInventory() {
@@ -4228,6 +4232,7 @@
       localStorage.setItem('selda_pos_sales_v2', JSON.stringify(salesHistory));
       renderStockTable();
       renderProducts();
+      queueStockCloudUpload();
       alert('Shift inventory rolled over successfully.');
     }
 
@@ -4400,6 +4405,7 @@
         renderStockTable();
       }
 
+      queueStockCloudUpload([newItem]);
       closeModal('addItemModal');
       showItemSavedModal(newItem, savePermanent);
     }
@@ -4450,6 +4456,7 @@
       renderCategories();
       renderProducts();
       renderStockTable();
+      queueStockCloudUpload();
     }
 
     // Sales Reports & Void Functions
@@ -4471,6 +4478,14 @@
 
       updateSalesBadge();
       renderProducts();
+      sendPayloadToGoogleSheet({
+        action: "VOID_SALE",
+        type: "VOID_SALE",
+        receiptNo: tx.id,
+        voidReason: tx.voidReason,
+        voidedAt: tx.voidedAt
+      }, true);
+      queueStockCloudUpload();
       if (document.getElementById('salesModal').classList.contains('open')) {
         openSalesModal();
       }
@@ -4632,11 +4647,243 @@
       }
     });
 
+
+    // =========================================================================
+    // GOOGLE SHEETS AUTO-SYNC, PERSISTENT STORAGE LOCK & OFFLINE QUEUE ENGINE
+    // =========================================================================
+    const GOOGLE_SHEET_EXEC_URL = "https://script.google.com/macros/s/AKfycbwlXOOSQ_4jOcBSYJQnWnlo1ggTt95hnxJYnNX_thAgqbdKhg21eFKPBZdKqwYBQflw/exec";
+    const OFFLINE_QUEUE_KEY = "selda_pos_cloud_sync_queue_v1";
+
+    function setSyncStatus(text, color) {
+      const el = document.getElementById("cloudSyncBadge");
+      if (el) {
+        el.textContent = text;
+        if (color) el.style.color = color;
+      }
+    }
+
+    // Request persistent browser storage so tablet OS does not auto-evict localStorage
+    async function requestTabletPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (e) {
+        console.warn("Storage persist notice:", e);
+      }
+    }
+
+    function getOfflineSyncQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOfflineSyncQueue(queue) {
+      try {
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+      } catch (e) {
+        console.warn("Queue save warning:", e);
+      }
+    }
+
+    async function sendPayloadToGoogleSheet(payload, enqueueOnFail = true) {
+      if (!navigator.onLine) {
+        if (enqueueOnFail) {
+          const q = getOfflineSyncQueue();
+          q.push(payload);
+          saveOfflineSyncQueue(q);
+          setSyncStatus(`☁ Offline (${q.length} queued)`, "var(--accent-warn)");
+        }
+        return false;
+      }
+
+      setSyncStatus("☁ Syncing...", "var(--accent-cyan)");
+      try {
+        await fetch(GOOGLE_SHEET_EXEC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload)
+        });
+        const pendingCount = getOfflineSyncQueue().length;
+        setSyncStatus(pendingCount > 0 ? `☁ Synced (${pendingCount} left)` : "☁ Synced", "var(--accent-green)");
+        return true;
+      } catch (err) {
+        console.warn("Cloud sync queued due to network error:", err);
+        if (enqueueOnFail) {
+          const q = getOfflineSyncQueue();
+          q.push(payload);
+          saveOfflineSyncQueue(q);
+          setSyncStatus(`☁ Queued (${q.length})`, "var(--accent-warn)");
+        }
+        return false;
+      }
+    }
+
+    async function flushOfflineSyncQueue() {
+      const queue = getOfflineSyncQueue();
+      if (queue.length === 0) return;
+      if (!navigator.onLine) {
+        setSyncStatus(`☁ Offline (${queue.length} queued)`, "var(--accent-warn)");
+        return;
+      }
+
+      const remaining = [];
+      for (let i = 0; i < queue.length; i++) {
+        const ok = await sendPayloadToGoogleSheet(queue[i], false);
+        if (!ok) {
+          remaining.push(...queue.slice(i));
+          break;
+        }
+      }
+      saveOfflineSyncQueue(remaining);
+      if (remaining.length === 0) {
+        setSyncStatus("☁ Synced", "var(--accent-green)");
+      } else {
+        setSyncStatus(`☁ Queued (${remaining.length})`, "var(--accent-warn)");
+      }
+    }
+
+    // Build payload compatible with both SAVE_SALE and SALE formats in Google Apps Script
+    function queueSaleCloudUpload(saleRecord) {
+      const itemsSummary = saleRecord.items.map(i => `${i.qty}x ${i.name} (@${i.price})`).join("; ");
+      const cartItems = saleRecord.items.map(i => ({
+        id: i.id,
+        code: String(i.id),
+        name: i.name,
+        category: i.category,
+        price: i.price,
+        qty: i.qty
+      }));
+
+      const payload = {
+        action: "SAVE_SALE",
+        type: "SALE",
+        receiptNo: saleRecord.id,
+        shift: saleRecord.shift,
+        timestamp: saleRecord.timestamp,
+        paymentMethod: saleRecord.method,
+        subtotal: saleRecord.subtotal,
+        discount: saleRecord.discount || 0,
+        total: saleRecord.total,
+        cashTendered: saleRecord.tendered,
+        change: saleRecord.change,
+        itemsSummary: itemsSummary,
+        items: itemsSummary,
+        cartItems: cartItems,
+        lineItems: saleRecord.items
+      };
+      sendPayloadToGoogleSheet(payload, true);
+    }
+
+    // Build full stock catalog payload for Stock Manager edits, custom items, and shift rollover
+    function queueStockCloudUpload(specificItems = null) {
+      const sourceList = specificItems || products;
+      const formattedItems = sourceList.map(p => {
+        const m = getStockMetrics(p);
+        return {
+          id: p.id,
+          code: String(p.id),
+          name: p.name,
+          category: p.category,
+          price: Number(p.price) || 0,
+          openPrice: !!p.openPrice,
+          initialStock: m.initial,
+          restock: m.restock,
+          runningOut: m.runningOut,
+          qty: m.remaining
+        };
+      });
+
+      const payload = {
+        action: "SAVE_STOCK",
+        type: "STOCK_SYNC",
+        shift: activeShift,
+        updatedAt: new Date().toLocaleString("en-PH"),
+        items: formattedItems
+      };
+      sendPayloadToGoogleSheet(payload, true);
+    }
+
+    // Restore stocks from Google Sheet if tablet localStorage was cleared
+    async function restoreFromCloudIfNeeded() {
+      await requestTabletPersistentStorage();
+      await flushOfflineSyncQueue();
+
+      if (!navigator.onLine) {
+        setSyncStatus("☁ Offline Mode", "var(--accent-warn)");
+        return;
+      }
+
+      try {
+        const res = await fetch(GOOGLE_SHEET_EXEC_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+        const cloudList = Array.isArray(data.stocks) ? data.stocks : (Array.isArray(data.stock) ? data.stock : []);
+        if (cloudList.length > 0) {
+          let changed = false;
+          cloudList.forEach(cItem => {
+            const cId = Number(cItem.id || cItem.code);
+            const cName = String(cItem.name || "").trim().toUpperCase();
+            let existing = products.find(p => p.id === cId || p.name.toUpperCase() === cName);
+
+            if (existing) {
+              // Only hydrate from cloud if local stock is zero/empty or cloud has newer non-zero stock
+              const hasLocalStock = Object.prototype.hasOwnProperty.call(stockMap, existing.id);
+              if (!hasLocalStock && (Number(cItem.initialStock) > 0 || Number(cItem.qty) > 0)) {
+                existing.initialStock = Number(cItem.initialStock !== undefined ? cItem.initialStock : cItem.qty) || 0;
+                existing.restock = Number(cItem.restock) || 0;
+                if (cItem.price !== undefined && Number(cItem.price) > 0) {
+                  existing.price = Number(cItem.price);
+                  priceMap[existing.id] = existing.price;
+                }
+                changed = true;
+              }
+            } else if (cName) {
+              // Restore custom items that were saved to Google Sheet even if tablet storage was wiped
+              const restoredItem = {
+                id: cId || Date.now() + Math.floor(Math.random() * 1000),
+                name: cName,
+                category: cItem.category || "Snacks, Biscuits & Confectionery",
+                price: Number(cItem.price) || 0,
+                openPrice: !!cItem.openPrice,
+                initialStock: Number(cItem.initialStock !== undefined ? cItem.initialStock : cItem.qty) || 0,
+                restock: Number(cItem.restock) || 0
+              };
+              products.push(restoredItem);
+              savedCustom.push(restoredItem);
+              changed = true;
+            }
+          });
+
+          if (changed) {
+            persistStockMap();
+            localStorage.setItem("selda_pos_price_map", JSON.stringify(priceMap));
+            localStorage.setItem("selda_pos_custom_items", JSON.stringify(savedCustom));
+            renderCategories();
+            renderProducts();
+          }
+        }
+        setSyncStatus("☁ Connected", "var(--accent-green)");
+      } catch (err) {
+        console.warn("Cloud startup check skipped:", err);
+        setSyncStatus("☁ Local Ready", "var(--accent-cyan)");
+      }
+    }
+
+    window.addEventListener("online", () => {
+      flushOfflineSyncQueue();
+    });
+
     // Init
     renderCategories();
     renderProducts();
     renderCart();
     updateSalesBadge();
+    restoreFromCloudIfNeeded();
   </script>
 </body>
 </html>
