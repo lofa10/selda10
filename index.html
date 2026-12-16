@@ -711,6 +711,7 @@
         <div class="stock-toolbar">
           <input type="text" id="stockSearchInput" placeholder="Filter stock list by item name or category..." oninput="renderStockTable()" />
           <button type="button" class="btn btn-primary" onclick="openAddItemFromStockManager()">+ Add New Item</button>
+          <button type="button" class="btn btn-warn" onclick="applyAllRestocks()">Apply Restock → Initial Stock</button>
           <div class="formula-banner">
             Formula: Initial Stock + Restock − Running Out Stock = Running Remaining Stock
           </div>
@@ -4071,6 +4072,12 @@
         updateSalesBadge();
         renderProducts();
         queueSaleCloudUpload(saleRecord);
+        const affectedProducts = soldItems
+          .map(si => products.find(p => p.id === si.id))
+          .filter(Boolean);
+        if (affectedProducts.length > 0) {
+          queueStockCloudUpload(affectedProducts);
+        }
 
         // 3. Build receipt preview and pop up Receipt Modal
         const itemsHtml = soldItems.map(i => `
@@ -4203,6 +4210,28 @@
 
       renderProducts();
       queueStockCloudUpload([prod]);
+    }
+
+    function applyAllRestocks() {
+      const itemsWithRestock = products.filter(p => (Number(p.restock) || 0) > 0);
+      if (itemsWithRestock.length === 0) {
+        alert('No restock entries found. Enter quantities in the "+ Restock" column first.');
+        return;
+      }
+      if (!confirm(`Add restock quantities to Initial Stock for ${itemsWithRestock.length} item(s) and reset "+ Restock" to 0?`)) {
+        return;
+      }
+      itemsWithRestock.forEach(p => {
+        const currentInitial = Number(p.initialStock) || 0;
+        const restockQty = Number(p.restock) || 0;
+        p.initialStock = currentInitial + restockQty;
+        p.restock = 0;
+      });
+      persistStockMap();
+      renderStockTable();
+      renderProducts();
+      queueStockCloudUpload(itemsWithRestock);
+      alert(`Restock applied! ${itemsWithRestock.length} item(s) added to Initial Stock and "+ Restock" reset to 0.`);
     }
 
     function updateProductStock(productId, field, rawVal) {
@@ -4750,14 +4779,20 @@
     // Build payload compatible with both SAVE_SALE and SALE formats in Google Apps Script
     function queueSaleCloudUpload(saleRecord) {
       const itemsSummary = saleRecord.items.map(i => `${i.qty}x ${i.name} (@${i.price})`).join("; ");
-      const cartItems = saleRecord.items.map(i => ({
-        id: i.id,
-        code: String(i.id),
-        name: i.name,
-        category: i.category,
-        price: i.price,
-        qty: i.qty
-      }));
+      const cartItems = saleRecord.items.map(i => {
+        const prod = products.find(p => p.id === i.id);
+        const rem = prod ? getStockMetrics(prod).remaining : 0;
+        return {
+          id: i.id,
+          code: String(i.id),
+          name: i.name,
+          category: i.category,
+          price: i.price,
+          qty: i.qty,
+          remainingStock: rem,
+          stockQty: rem
+        };
+      });
 
       const payload = {
         action: "SAVE_SALE",
@@ -4794,6 +4829,8 @@
           initialStock: m.initial,
           restock: m.restock,
           runningOut: m.runningOut,
+          remainingStock: m.remaining,
+          stockQty: m.remaining,
           qty: m.remaining
         };
       });
