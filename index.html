@@ -612,6 +612,7 @@
       </div>
       <div class="clock-box" id="cloudSyncBadge" title="Google Sheets Auto-Sync Status" style="color:var(--accent-cyan);border-color:rgba(0,229,255,0.35);">☁ Sync: Ready</div>
       <div class="clock-box" id="liveClock">--:--:--</div>
+      <button class="btn btn-cyan" id="syncSheetBtn" onclick="syncStocksFromGoogleSheet()">Sync Sheet</button>
       <button class="btn btn-warn" onclick="openStockModal()">Stock Manager</button>
       <button class="btn btn-cyan" onclick="openAddModal()">+ Custom Item</button>
       <button class="btn" onclick="openSalesModal()">Shift Sales &amp; Reports (<span id="salesCountBadge">0</span>)</button>
@@ -4843,6 +4844,117 @@
         items: formattedItems
       };
       sendPayloadToGoogleSheet(payload, true);
+    }
+
+    // Manual & on-demand stock sync from Google Sheet
+    async function syncStocksFromGoogleSheet(showFeedback = true) {
+      const btn = document.getElementById("syncSheetBtn");
+      const origText = btn ? btn.textContent : "Sync Sheet";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Syncing...";
+      }
+
+      try {
+        await requestTabletPersistentStorage();
+        await flushOfflineSyncQueue();
+
+        if (!navigator.onLine) {
+          setSyncStatus("☁ Offline Mode", "var(--accent-warn)");
+          if (showFeedback) alert("You are currently offline. Queued changes will sync automatically once reconnected.");
+          return false;
+        }
+
+        setSyncStatus("☁ Pulling Sheet...", "var(--accent-cyan)");
+        const sep = GOOGLE_SHEET_EXEC_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${GOOGLE_SHEET_EXEC_URL}${sep}action=GET_STOCKS&_t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const cloudList = Array.isArray(data.stocks)
+          ? data.stocks
+          : (Array.isArray(data.stock) ? data.stock : (Array.isArray(data.items) ? data.items : []));
+
+        let updatedCount = 0;
+        let addedCount = 0;
+
+        cloudList.forEach(cItem => {
+          const cId = Number(cItem.id || cItem.code);
+          const cName = String(cItem.name || "").trim().toUpperCase();
+          let existing = products.find(p => (cId && p.id === cId) || (cName && p.name.toUpperCase() === cName));
+
+          const rawInitial = cItem.initialStock !== undefined ? cItem.initialStock : (cItem.remainingStock !== undefined ? cItem.remainingStock : cItem.qty);
+          const parsedInitial = rawInitial !== undefined && rawInitial !== "" ? Number(rawInitial) : NaN;
+          const parsedRestock = cItem.restock !== undefined && cItem.restock !== "" ? Number(cItem.restock) : 0;
+          const parsedPrice = cItem.price !== undefined && cItem.price !== "" ? Number(cItem.price) : NaN;
+
+          if (existing) {
+            let itemChanged = false;
+            if (!isNaN(parsedInitial) && parsedInitial >= 0 && existing.initialStock !== parsedInitial) {
+              existing.initialStock = parsedInitial;
+              itemChanged = true;
+            }
+            if (!isNaN(parsedRestock) && parsedRestock >= 0 && existing.restock !== parsedRestock) {
+              existing.restock = parsedRestock;
+              itemChanged = true;
+            }
+            if (!existing.openPrice && !isNaN(parsedPrice) && parsedPrice >= 0 && existing.price !== parsedPrice) {
+              existing.price = parsedPrice;
+              priceMap[existing.id] = parsedPrice;
+              itemChanged = true;
+            }
+            if (itemChanged) updatedCount += 1;
+          } else if (cName) {
+            const restoredItem = {
+              id: cId || (Date.now() + Math.floor(Math.random() * 1000)),
+              name: cName,
+              category: cItem.category || "Snacks, Biscuits & Confectionery",
+              price: !isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0,
+              openPrice: !!cItem.openPrice,
+              initialStock: !isNaN(parsedInitial) && parsedInitial >= 0 ? parsedInitial : 0,
+              restock: !isNaN(parsedRestock) && parsedRestock >= 0 ? parsedRestock : 0
+            };
+            products.push(restoredItem);
+            if (!savedCustom.some(s => s.id === restoredItem.id)) {
+              savedCustom.push(restoredItem);
+            }
+            addedCount += 1;
+          }
+        });
+
+        if (updatedCount > 0 || addedCount > 0) {
+          persistStockMap();
+          localStorage.setItem("selda_pos_price_map", JSON.stringify(priceMap));
+          localStorage.setItem("selda_pos_custom_items", JSON.stringify(savedCustom));
+          renderCategories();
+          renderProducts();
+          const stockModalEl = document.getElementById("stockModal");
+          if (stockModalEl && stockModalEl.classList.contains("open")) {
+            renderStockTable();
+          }
+        }
+
+        setSyncStatus("☁ Connected", "var(--accent-green)");
+        if (showFeedback) {
+          alert(`Google Sheet stock sync complete. Updated: ${updatedCount}, Added: ${addedCount}.`);
+        }
+        return true;
+      } catch (err) {
+        console.warn("syncStocksFromGoogleSheet error:", err);
+        setSyncStatus("☁ Sync Error", "var(--accent-warn)");
+        if (showFeedback) {
+          alert("Could not sync stocks from Google Sheet: " + (err && err.message ? err.message : "Network or endpoint error."));
+        }
+        return false;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
     }
 
     // Restore stocks from Google Sheet if tablet localStorage was cleared
